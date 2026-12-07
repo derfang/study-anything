@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569873705078",
+    "project_id": "studyanything-app-9923",
+    "storage_bucket": "studyanything-app-9923.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569873705078:android:817314b072d810412c1757",
+        "android_client_info": {
+          "package_name": "com.studyanything.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAWfvp_fgl0O9-t5vvh-0jk8t3mkC4yAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

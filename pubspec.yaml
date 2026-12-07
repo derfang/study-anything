@@ -1,0 +1,45 @@
+name: study_anything
+description: "Active-recall & spaced repetition partner for math & conceptual courses."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  firebase_core: ^4.14.0
+  cloud_firestore: ^6.9.0
+  firebase_auth: ^6.6.1
+  audioplayers: ^6.8.1
+  path_provider: ^2.1.6
+  google_fonts: ^8.2.1
+  shared_preferences: ^2.5.5
+  flutter_math_fork: ^0.7.3
+  file_picker: ^10.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  windows:
+    generate: true
+    image_path: "assets/icon.png"
+    icon_size: 256
+  image_path: "assets/icon.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icon.png
+    - assets/courses/
+    - assets/sounds/

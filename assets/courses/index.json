@@ -1,0 +1,7 @@
+{
+  "courses": [
+    "assets/courses/information_theory.json",
+    "assets/courses/queueing_theory.json",
+    "assets/courses/miscellaneous.json"
+  ]
+}

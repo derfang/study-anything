@@ -1,0 +1,146 @@
+{
+  "id": "queueing_theory",
+  "title": "Queueing Theory",
+  "description": "Little's Law, Poisson arrivals, birth-death processes, M/M/1, M/M/c, M/G/1, and Pollaczek-Khinchine.",
+  "accentHex": "#06B6D4",
+  "isMisc": false,
+  "lessons": [
+    {
+      "id": "qt_l1_mm1",
+      "courseId": "queueing_theory",
+      "title": "Lesson 1: Little's Law & M/M/1 Fundamentals",
+      "summary": "Steady-state utilization, Little's Law, and exact M/M/1 queue metrics.",
+      "order": 1,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_l1_mm1:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_l1_mm1",
+          "type": "formula_tf",
+          "prompt": "True or False: In a stable $M/M/1$ queue with $\\rho = \\lambda / \\mu < 1$, is the mean number of customers in the system $L$ given by:",
+          "formula": "$$L = \\frac{\\rho}{1 - \\rho}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Watch out for $L_q = \\frac{\\rho^2}{1-\\rho}$ (queue only) vs $L = \\frac{\\rho}{1-\\rho}$ (whole system)."
+            }
+          ],
+          "explanation": "Steady-state probabilities are $p_n = (1-\\rho)\\rho^n$ (geometric), whose mean is $\\sum_{n=0}^\\infty n (1-\\rho)\\rho^n = \\frac{\\rho}{1-\\rho}$.",
+          "grandIdea": "System $L = \\frac{\\rho}{1-\\rho}$; subtract $\\rho$ (expected customer in service) to get $L_q = \\frac{\\rho^2}{1-\\rho}$.",
+          "tags": ["mm1", "formula"]
+        },
+        {
+          "id": "queueing_theory:qt_l1_mm1:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_l1_mm1",
+          "type": "formula_mcq",
+          "prompt": "In a stable $M/M/1$ queue ($\\rho = \\lambda/\\mu < 1$), what is the mean total time in the system $W$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$W = \\frac{1}{\\mu - \\lambda}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$W = \\frac{\\rho}{\\mu - \\lambda}$$",
+              "isCorrect": false,
+              "trapNote": "This is $W_q$ (waiting time in queue only), not total time $W$."
+            },
+            {
+              "id": "c",
+              "text": "$$W = \\frac{1}{\\lambda - \\mu}$$",
+              "isCorrect": false,
+              "trapNote": "Sign flip: since $\\lambda < \\mu$, $\\lambda - \\mu$ would be negative."
+            },
+            {
+              "id": "d",
+              "text": "$$W = \\frac{1}{\\mu(1 + \\rho)}$$",
+              "isCorrect": false,
+              "trapNote": "Wait time grows as $\\rho \\to 1$, so it must be $(1-\\rho)$ in the denominator, not $(1+\\rho)$."
+            }
+          ],
+          "explanation": "By Little's Law, $W = L / \\lambda = \\frac{\\rho / \\lambda}{1 - \\rho} = \\frac{1/\\mu}{1 - \\lambda/\\mu} = \\frac{1}{\\mu - \\lambda}$.",
+          "grandIdea": "Notice how $W$ blows up as $\\lambda \\to \\mu$ (the effective spare capacity $\\mu - \\lambda$ vanishes).",
+          "tags": ["mm1", "littles-law"]
+        },
+        {
+          "id": "queueing_theory:qt_l1_mm1:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_l1_mm1",
+          "type": "concept_mcq",
+          "prompt": "Which condition is required for Little's Law ($L = \\lambda W$) to hold?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The system is stable (rate-in equals rate-out on average), regardless of arrival or service distributions",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Arrivals must be Poisson and service times must be exponential",
+              "isCorrect": false,
+              "trapNote": "Little's Law is distribution-free! It holds for G/G/c, priority queues, and networks too."
+            },
+            {
+              "id": "c",
+              "text": "Service discipline must be strictly First-Come-First-Served (FCFS)",
+              "isCorrect": false,
+              "trapNote": "Little's Law holds for any work-conserving or non-FCFS discipline as long as the system is stable."
+            }
+          ],
+          "explanation": "Little's Law is a sample-path conservation law: it applies to any stable black-box system (whole system, queue only, or server only).",
+          "grandIdea": "Little's Law is universal: draw ANY boundary box around a stable system and $L_{\\text{box}} = \\lambda_{\\text{box}} W_{\\text{box}}$.",
+          "tags": ["littles-law", "assumptions"]
+        },
+        {
+          "id": "queueing_theory:qt_l1_mm1:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_l1_mm1",
+          "type": "strategy_mcq",
+          "prompt": "You are given a birth-death queueing problem with state-dependent arrival rates $\\lambda_n$ and service rates $\\mu_n$. What is the fastest way to find steady-state $p_n$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Write local balance equations $\\lambda_n p_n = \\mu_{n+1} p_{n+1}$ across each cut between $n$ and $n+1$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Directly apply $p_n = (1-\\rho)\\rho^n$ even when rates depend on $n$",
+              "isCorrect": false,
+              "trapNote": "Geometric $p_n$ only holds when $\\lambda_n$ and $\\mu_n$ are constant for all $n$."
+            },
+            {
+              "id": "c",
+              "text": "Compute the Laplace transform of the busy period first",
+              "isCorrect": false,
+              "trapNote": "Way overkill for a birth-death chain."
+            }
+          ],
+          "explanation": "For any birth-death Markov chain, flow across the cut between state $n$ and $n+1$ gives $\\lambda_n p_n = \\mu_{n+1} p_{n+1}$, yielding $p_n = p_0 \\prod_{k=0}^{n-1} \\frac{\\lambda_k}{\\mu_{k+1}}$, then normalize $\\sum p_n = 1$.",
+          "grandIdea": "Cut-balance turns a 2D global balance system into a 1-step recursion.",
+          "tags": ["birth-death", "strategy"]
+        },
+        {
+          "id": "queueing_theory:qt_l1_mm1:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_l1_mm1",
+          "type": "short_recall",
+          "prompt": "In an $M/M/1$ queue, what is the probability that an arriving customer finds the server idle (0 customers in system)?",
+          "answerText": "$$p_0 = 1 - \\rho = 1 - \\frac{\\lambda}{\\mu}$$",
+          "explanation": "By PASTA (Poisson Arrivals See Time Averages), arrivals see the steady-state distribution $p_n$, and the fraction of time the single server is busy is $\\rho$, leaving $1 - \\rho$ idle.",
+          "grandIdea": "PASTA lets Poisson arrivals inherit steady-state time-average probabilities.",
+          "tags": ["mm1", "pasta"]
+        }
+      ]
+    }
+  ]
+}
