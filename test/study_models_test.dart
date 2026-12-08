@@ -99,5 +99,25 @@ void main() {
         }
       }
     });
+
+    test('bundled Sharif information_theory.json parses 33 lessons and 669 valid questions', () async {
+      final raw = await File('assets/courses/information_theory.json').readAsString();
+      final course = StudyCourse.fromJson(json.decode(raw) as Map<String, dynamic>);
+
+      expect(course.lessons.length, 33);
+      expect(course.totalQuestions, 669);
+
+      final ids = <String>{};
+      for (final q in course.allQuestions) {
+        expect(ids.add(q.id), isTrue, reason: 'Duplicate ID ${q.id}');
+        expect(q.prompt.trim().isNotEmpty, isTrue);
+        if (q.type.isAutoGraded) {
+          expect(q.options.length, greaterThanOrEqualTo(2));
+          expect(q.options.any((o) => o.isCorrect), isTrue);
+        } else {
+          expect(q.answerText?.trim().isNotEmpty, isTrue);
+        }
+      }
+    });
   });
 }
