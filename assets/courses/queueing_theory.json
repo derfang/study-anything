@@ -1,24 +1,24 @@
 {
   "id": "queueing_theory",
-  "title": "Queueing Theory",
-  "description": "Little's Law, Poisson arrivals, birth-death processes, M/M/1, M/M/c, M/G/1, and Pollaczek-Khinchine.",
+  "title": "Queueing Theory (Kleinrock Vol. 1)",
+  "description": "9 deep-dive lessons from Kleinrock's Queueing Systems Vol. 1 (Ch. 1.1 & Sec. 2.1–2.6): PMFs, z-transforms, Markov chains, birth-death, Poisson/PASTA, and flow staircases.",
   "accentHex": "#06B6D4",
   "isMisc": false,
   "lessons": [
     {
-      "id": "qt_l1_mm1",
+      "id": "qt_s2_1_pmf",
       "courseId": "queueing_theory",
-      "title": "Lesson 1: Little's Law & M/M/1 Fundamentals",
-      "summary": "Steady-state utilization, Little's Law, and exact M/M/1 queue metrics.",
+      "title": "Sec. 2.1a: Discrete Random Variables & PMFs",
+      "summary": "Countable supports, PMF axioms, CDF jumps, Geometric (0-based vs 1-based), and discrete memorylessness.",
       "order": 1,
       "questions": [
         {
-          "id": "queueing_theory:qt_l1_mm1:q1",
+          "id": "queueing_theory:qt_s2_1_pmf:q1",
           "courseId": "queueing_theory",
-          "lessonId": "qt_l1_mm1",
+          "lessonId": "qt_s2_1_pmf",
           "type": "formula_tf",
-          "prompt": "True or False: In a stable $M/M/1$ queue with $\\rho = \\lambda / \\mu < 1$, is the mean number of customers in the system $L$ given by:",
-          "formula": "$$L = \\frac{\\rho}{1 - \\rho}$$",
+          "prompt": "True or False: Does a valid PMF $p_X(x)$ require $\\sum_{x_i \\in S_X} p_X(x_i) = 1$ and $p_X(x) \\ge 0$ for all $x \\in \\mathbb{R}$?",
+          "formula": "$$p_X(x) \\ge 0 \\;\\;\\forall x \\in \\mathbb{R}, \\qquad \\sum_{x_i \\in S_X} p_X(x_i) = 1$$",
           "options": [
             {
               "id": "true",
@@ -29,116 +29,2818 @@
               "id": "false",
               "text": "False",
               "isCorrect": false,
-              "trapNote": "Watch out for $L_q = \\frac{\\rho^2}{1-\\rho}$ (queue only) vs $L = \\frac{\\rho}{1-\\rho}$ (whole system)."
+              "trapNote": "Remember $p_X(x) = 0$ outside $S_X$, which still satisfies $p_X(x) \\ge 0$."
             }
           ],
-          "explanation": "Steady-state probabilities are $p_n = (1-\\rho)\\rho^n$ (geometric), whose mean is $\\sum_{n=0}^\\infty n (1-\\rho)\\rho^n = \\frac{\\rho}{1-\\rho}$.",
-          "grandIdea": "System $L = \\frac{\\rho}{1-\\rho}$; subtract $\\rho$ (expected customer in service) to get $L_q = \\frac{\\rho^2}{1-\\rho}$.",
-          "tags": ["mm1", "formula"]
+          "explanation": "Both non-negativity everywhere (with $p_X(x)=0$ outside the countable support $S_X$) and normalization over $S_X$ are the two axioms of a PMF.",
+          "grandIdea": "Every PMF must be non-negative and sum to 1 across its countable support.",
+          "tags": [
+            "pmf",
+            "axioms"
+          ]
         },
         {
-          "id": "queueing_theory:qt_l1_mm1:q2",
+          "id": "queueing_theory:qt_s2_1_pmf:q2",
           "courseId": "queueing_theory",
-          "lessonId": "qt_l1_mm1",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "formula_tf",
+          "prompt": "True or False: For a 0-based Geometric($\\rho$) distribution with $P_k = (1-\\rho)\\rho^k$ ($k \\ge 0$), is the mean $\\bar{X}$ equal to $\\frac{1}{1-\\rho}$?",
+          "formula": "$$\\bar{X} = \\frac{1}{1 - \\rho} \\quad \\text{for } P_k = (1-\\rho)\\rho^k,\\; k \\in \\{0,1,2,\\dots\\}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Classic 0-based vs 1-based shift trap: $\\frac{\\rho}{1-\\rho}$ vs $\\frac{1}{1-\\rho}$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! For 0-based Geometric $P_k = (1-\\rho)\\rho^k$ ($k \\ge 0$, like $M/M/1$ queue size), $\\bar{X} = \\frac{\\rho}{1-\\rho}$. The mean $\\frac{1}{p}$ belongs to 1-based Geometric ($k \\ge 1$).",
+          "grandIdea": "0-based Geometric starts at $k=0$, so its mean is 1 less than 1-based: $\\frac{\\rho}{1-\\rho} = \\frac{1}{1-\\rho} - 1$.",
+          "tags": [
+            "geometric",
+            "mm1",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
           "type": "formula_mcq",
-          "prompt": "In a stable $M/M/1$ queue ($\\rho = \\lambda/\\mu < 1$), what is the mean total time in the system $W$?",
+          "prompt": "For a 1-based Geometric($p$) random variable $X \\in \\{1, 2, 3, \\dots\\}$ (number of trials until first success), what is its variance $\\text{Var}(X)$?",
           "options": [
             {
               "id": "a",
-              "text": "$$W = \\frac{1}{\\mu - \\lambda}$$",
+              "text": "$$\\frac{1-p}{p^2}$$",
               "isCorrect": true
             },
             {
               "id": "b",
-              "text": "$$W = \\frac{\\rho}{\\mu - \\lambda}$$",
+              "text": "$$\\frac{p}{(1-p)^2}$$",
               "isCorrect": false,
-              "trapNote": "This is $W_q$ (waiting time in queue only), not total time $W$."
+              "trapNote": "This is the variance of 0-based Geometric with parameter $\\rho = p$."
             },
             {
               "id": "c",
-              "text": "$$W = \\frac{1}{\\lambda - \\mu}$$",
+              "text": "$$\\frac{1}{p^2}$$",
               "isCorrect": false,
-              "trapNote": "Sign flip: since $\\lambda < \\mu$, $\\lambda - \\mu$ would be negative."
+              "trapNote": "That is the variance of $\\text{Exp}(p)$, not Geometric($p$)."
             },
             {
               "id": "d",
-              "text": "$$W = \\frac{1}{\\mu(1 + \\rho)}$$",
+              "text": "$$\\frac{1-p}{p}$$",
               "isCorrect": false,
-              "trapNote": "Wait time grows as $\\rho \\to 1$, so it must be $(1-\\rho)$ in the denominator, not $(1+\\rho)$."
+              "trapNote": "Dimension check: variance of trials scales like $1/p^2$, not $1/p$."
             }
           ],
-          "explanation": "By Little's Law, $W = L / \\lambda = \\frac{\\rho / \\lambda}{1 - \\rho} = \\frac{1/\\mu}{1 - \\lambda/\\mu} = \\frac{1}{\\mu - \\lambda}$.",
-          "grandIdea": "Notice how $W$ blows up as $\\lambda \\to \\mu$ (the effective spare capacity $\\mu - \\lambda$ vanishes).",
-          "tags": ["mm1", "littles-law"]
+          "explanation": "For 1-based Geometric($p$), $\\bar{X} = 1/p$ and $\\text{Var}(X) = \\frac{1-p}{p^2}$. Shifting by $-1$ (to 0-based) does not change the variance!",
+          "grandIdea": "Shifting a random variable by a constant ($X - 1$) changes its mean by $-1$ but leaves its variance identical.",
+          "tags": [
+            "geometric",
+            "variance"
+          ]
         },
         {
-          "id": "queueing_theory:qt_l1_mm1:q3",
+          "id": "queueing_theory:qt_s2_1_pmf:q4",
           "courseId": "queueing_theory",
-          "lessonId": "qt_l1_mm1",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "formula_mcq",
+          "prompt": "Which expression captures the discrete memoryless property of $X \\sim \\text{Geometric}(p)$ on $\\{1, 2, \\dots\\}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P(X > m + n \\mid X > m) = P(X > n)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$P(X = m + n \\mid X = m) = P(X = n)$$",
+              "isCorrect": false,
+              "trapNote": "Conditioning on $X = m$ leaves zero remaining trials."
+            },
+            {
+              "id": "c",
+              "text": "$$P(X \\le m + n \\mid X > m) = P(X \\le m)$$",
+              "isCorrect": false,
+              "trapNote": "The remaining wait depends on $n$, not $m$."
+            },
+            {
+              "id": "d",
+              "text": "$$P(X > m + n) = P(X > m) + P(X > n)$$",
+              "isCorrect": false,
+              "trapNote": "Tail probabilities multiply: $(1-p)^{m+n} = (1-p)^m(1-p)^n$."
+            }
+          ],
+          "explanation": "Because $P(X > k) = (1-p)^k$, $\\frac{P(X > m+n)}{P(X > m)} = (1-p)^n = P(X > n)$.",
+          "grandIdea": "Geometric is the ONLY discrete distribution that forgets past failed trials.",
+          "tags": [
+            "memoryless",
+            "geometric"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
           "type": "concept_mcq",
-          "prompt": "Which condition is required for Little's Law ($L = \\lambda W$) to hold?",
+          "prompt": "In Kleinrock's notation, which quantity is modeled by a discrete random variable?",
           "options": [
             {
               "id": "a",
-              "text": "The system is stable (rate-in equals rate-out on average), regardless of arrival or service distributions",
+              "text": "Number of customers $N(t) \\in \\{0, 1, 2, \\dots\\}$ in the system",
               "isCorrect": true
             },
             {
               "id": "b",
-              "text": "Arrivals must be Poisson and service times must be exponential",
+              "text": "Customer service duration $x_n \\in [0, \\infty)$",
               "isCorrect": false,
-              "trapNote": "Little's Law is distribution-free! It holds for G/G/c, priority queues, and networks too."
+              "trapNote": "Service durations are continuous random variables."
             },
             {
               "id": "c",
-              "text": "Service discipline must be strictly First-Come-First-Served (FCFS)",
+              "text": "Unfinished work $U(t) \\in [0, \\infty)$ at time $t$",
               "isCorrect": false,
-              "trapNote": "Little's Law holds for any work-conserving or non-FCFS discipline as long as the system is stable."
+              "trapNote": "Remaining work is continuous."
+            },
+            {
+              "id": "d",
+              "text": "Interarrival time $t_n \\in (0, \\infty)$",
+              "isCorrect": false,
+              "trapNote": "Continuous-time interarrivals take uncountable values."
             }
           ],
-          "explanation": "Little's Law is a sample-path conservation law: it applies to any stable black-box system (whole system, queue only, or server only).",
-          "grandIdea": "Little's Law is universal: draw ANY boundary box around a stable system and $L_{\\text{box}} = \\lambda_{\\text{box}} W_{\\text{box}}$.",
-          "tags": ["littles-law", "assumptions"]
+          "explanation": "Discrete RVs take finite or countably infinite isolated values (counts like $N(t)$ or Bernoulli indicators $I \\in \\{0,1\\}$).",
+          "grandIdea": "Counts are discrete; durations and workloads are continuous.",
+          "tags": [
+            "classification",
+            "kleinrock"
+          ]
         },
         {
-          "id": "queueing_theory:qt_l1_mm1:q4",
+          "id": "queueing_theory:qt_s2_1_pmf:q6",
           "courseId": "queueing_theory",
-          "lessonId": "qt_l1_mm1",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "concept_mcq",
+          "prompt": "What does the cumulative distribution function $F_X(x) = P(X \\le x)$ of a discrete random variable look like?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A right-continuous staircase with flat plateaus and jumps of size $p_X(x_i)$ at each $x_i \\in S_X$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "A strictly increasing smooth curve from $0$ to $1$",
+              "isCorrect": false,
+              "trapNote": "That describes a continuous RV with positive PDF."
+            },
+            {
+              "id": "c",
+              "text": "A sequence of isolated vertical bars that sum to $1$",
+              "isCorrect": false,
+              "trapNote": "That is the PMF $p_X(x)$, not the CDF $F_X(x)$."
+            }
+          ],
+          "explanation": "$F_X(x) = \\sum_{x_i \\le x} p_X(x_i)$ only increases at points in the support $S_X$, staying constant between them.",
+          "grandIdea": "PMF = vertical bars; CDF = cumulative staircase.",
+          "tags": [
+            "cdf",
+            "pmf"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
           "type": "strategy_mcq",
-          "prompt": "You are given a birth-death queueing problem with state-dependent arrival rates $\\lambda_n$ and service rates $\\mu_n$. What is the fastest way to find steady-state $p_n$?",
+          "prompt": "A router buffer has geometric PMF $p_N(k) = c(0.6)^k$ for $k = 0, 1, 2, \\dots$. What is the fastest way to find $c$ and $P(N \\ge 2)$?",
           "options": [
             {
               "id": "a",
-              "text": "Write local balance equations $\\lambda_n p_n = \\mu_{n+1} p_{n+1}$ across each cut between $n$ and $n+1$",
+              "text": "Normalize via $\\sum_{k=0}^\\infty c(0.6)^k = \\frac{c}{1-0.6} = 1 \\implies c=0.4$, then use complement $1 - p_N(0) - p_N(1)$",
               "isCorrect": true
             },
             {
               "id": "b",
-              "text": "Directly apply $p_n = (1-\\rho)\\rho^n$ even when rates depend on $n$",
+              "text": "Sum $\\sum_{k=2}^\\infty c(0.6)^k$ term by term numerically",
               "isCorrect": false,
-              "trapNote": "Geometric $p_n$ only holds when $\\lambda_n$ and $\\mu_n$ are constant for all $n$."
+              "trapNote": "The complement avoids summing an infinite tail."
             },
             {
               "id": "c",
-              "text": "Compute the Laplace transform of the busy period first",
+              "text": "Integrate $c(0.6)^x\\,dx$ from $0$ to $\\infty$",
               "isCorrect": false,
-              "trapNote": "Way overkill for a birth-death chain."
+              "trapNote": "Discrete PMFs use summation, not integration."
             }
           ],
-          "explanation": "For any birth-death Markov chain, flow across the cut between state $n$ and $n+1$ gives $\\lambda_n p_n = \\mu_{n+1} p_{n+1}$, yielding $p_n = p_0 \\prod_{k=0}^{n-1} \\frac{\\lambda_k}{\\mu_{k+1}}$, then normalize $\\sum p_n = 1$.",
-          "grandIdea": "Cut-balance turns a 2D global balance system into a 1-step recursion.",
-          "tags": ["birth-death", "strategy"]
+          "explanation": "Infinite geometric sum gives $c = 1 - 0.6 = 0.4$, and $P(N \\ge 2) = 1 - (0.4 + 0.24) = 0.36$.",
+          "grandIdea": "For infinite tails like $P(N \\ge k)$, always flip to the finite complement $1 - P(N < k)$.",
+          "tags": [
+            "normalization",
+            "complement"
+          ]
         },
         {
-          "id": "queueing_theory:qt_l1_mm1:q5",
+          "id": "queueing_theory:qt_s2_1_pmf:q8",
           "courseId": "queueing_theory",
-          "lessonId": "qt_l1_mm1",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "strategy_mcq",
+          "prompt": "Two independent terminals each transmit a packet in a slot with probability $p=0.3$. To find the PMF of total arrivals $X \\in \\{0, 1, 2\\}$, which distribution applies directly?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$X \\sim \\text{Binomial}(n=2, p=0.3)$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$X \\sim \\text{Poisson}(\\alpha=0.3)$",
+              "isCorrect": false,
+              "trapNote": "Support of Poisson is infinite $\\{0,1,2,\\dots\\}$, not $\\{0,1,2\\}$."
+            },
+            {
+              "id": "c",
+              "text": "$X \\sim \\text{Geometric}(p=0.3)$",
+              "isCorrect": false,
+              "trapNote": "Geometric counts trials until first success."
+            }
+          ],
+          "explanation": "Sum of $n$ i.i.d. Bernoulli($p$) indicators is $\\text{Binomial}(n, p)$: $p_X(0)=0.49, p_X(1)=0.42, p_X(2)=0.09$.",
+          "grandIdea": "Sum of $n$ independent Bernoulli($p$) trials = $\\text{Binomial}(n, p)$.",
+          "tags": [
+            "binomial",
+            "bernoulli"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
           "type": "short_recall",
-          "prompt": "In an $M/M/1$ queue, what is the probability that an arriving customer finds the server idle (0 customers in system)?",
-          "answerText": "$$p_0 = 1 - \\rho = 1 - \\frac{\\lambda}{\\mu}$$",
-          "explanation": "By PASTA (Poisson Arrivals See Time Averages), arrivals see the steady-state distribution $p_n$, and the fraction of time the single server is busy is $\\rho$, leaving $1 - \\rho$ idle.",
-          "grandIdea": "PASTA lets Poisson arrivals inherit steady-state time-average probabilities.",
-          "tags": ["mm1", "pasta"]
+          "prompt": "Write the PMF and mean of a $\\text{Poisson}(\\alpha)$ random variable.",
+          "answerText": "$$P_k = \\frac{\\alpha^k e^{-\\alpha}}{k!} \\quad (k = 0, 1, 2, \\dots), \\qquad \\bar{X} = \\text{Var}(X) = \\alpha$$",
+          "explanation": "Poisson is the only standard discrete distribution whose mean and variance are both equal to its parameter $\\alpha$.",
+          "grandIdea": "For Poisson($\\alpha$): Mean = Variance = $\\alpha$.",
+          "tags": [
+            "poisson",
+            "pmf"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "short_recall",
+          "prompt": "In a Binomial($n, p$) distribution, state the PMF, mean, and variance.",
+          "answerText": "$$P_k = \\binom{n}{k} p^k (1-p)^{n-k}, \\qquad \\bar{X} = np, \\qquad \\text{Var}(X) = np(1-p)$$",
+          "explanation": "Follows directly from summing $n$ independent Bernoulli($p$) variables, each with mean $p$ and variance $p(1-p)$.",
+          "grandIdea": "Independence lets means AND variances add across the $n$ Bernoulli trials.",
+          "tags": [
+            "binomial"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "grand_idea_recall",
+          "prompt": "Why does a discrete random variable $X$ require $p_X(x) = 0$ outside $S_X$, and how do we compute $P(X \\in A)$?",
+          "answerText": "All probability mass lives exclusively on the countable support $S_X$, so $P(X \\in A) = \\sum_{x_i \\in A \\cap S_X} p_X(x_i)$.",
+          "explanation": "Unlike continuous PDFs (where $P(X=x)=0$ at every point), discrete RVs concentrate finite mass at isolated points.",
+          "grandIdea": "Discrete probability is point-mass summation; continuous probability is density integration.",
+          "tags": [
+            "pmf",
+            "intuition"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_pmf:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_pmf",
+          "type": "grand_idea_recall",
+          "prompt": "Macro Perspective: Why is the 0-based Geometric PMF $(1-\\rho)\\rho^k$ so central to Kleinrock's Volume 1?",
+          "answerText": "It is the exact steady-state occupancy distribution $p_k = (1-\\rho)\\rho^k$ of an $M/M/1$ queue, and its memorylessness underpins discrete-time Markov holding times.",
+          "explanation": "Whenever arrivals and departures are memoryless with constant ratio $\\rho = \\lambda/\\mu < 1$, occupancy is 0-based Geometric.",
+          "grandIdea": "0-based Geometric = the discrete footprint of memorylessness in $M/M/1$.",
+          "tags": [
+            "geometric",
+            "mm1",
+            "macro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_1_ztransform",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.1b: z-Transforms (PGFs) & Properties",
+      "summary": "Kleinrock's z^k convention, inversion, factorial moments at z=1, convolution, and bulk-arrival composition.",
+      "order": 2,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "formula_tf",
+          "prompt": "True or False: Does Kleinrock define the z-transform (PGF) of a discrete RV $X \\ge 0$ with negative powers $z^{-k}$?",
+          "formula": "$$P(z) = \\mathbb{E}[z^{-X}] = \\sum_{k=0}^{\\infty} P_k z^{-k}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Sign trap in exponent: Kleinrock uses $z^{+k}$, not $z^{-k}$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! Kleinrock uses POSITIVE powers $P(z) = \\mathbb{E}[z^X] = \\sum_{k=0}^{\\infty} P_k z^k$ ($|z| \\le 1$), which is the probability generating function convention.",
+          "grandIdea": "Watch the exponent sign: Kleinrock's PGF uses $+k$ ($z^k$), unlike DSP's $z^{-k}$.",
+          "tags": [
+            "z-transform",
+            "convention",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "formula_tf",
+          "prompt": "True or False: Using $P(z) = \\sum_{k=0}^{\\infty} P_k z^k$, is $\\text{Var}(X) = P''(1) + P'(1) - [P'(1)]^2$?",
+          "formula": "$$\\text{Var}(X) = P''(1) + P'(1) - [P'(1)]^2$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Remember $P''(1) = \\mathbb{E}[X(X-1)]$, so you MUST add $+P'(1)$ before subtracting $[P'(1)]^2$."
+            }
+          ],
+          "explanation": "True! Because $P'(1) = \\mathbb{E}[X]$ and $P''(1) = \\mathbb{E}[X(X-1)] = \\mathbb{E}[X^2] - \\mathbb{E}[X]$, adding $P'(1)$ recovers $\\mathbb{E}[X^2]$, then subtracting $[P'(1)]^2$ gives $\\text{Var}(X)$.",
+          "grandIdea": "Always remember $P''(1)$ is the SECOND FACTORIAL MOMENT $\\mathbb{E}[X^2] - \\mathbb{E}[X]$, not $\\mathbb{E}[X^2]$!",
+          "tags": [
+            "z-transform",
+            "variance",
+            "moments"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "formula_mcq",
+          "prompt": "What is the z-transform $P(z) = \\mathbb{E}[z^X]$ of $X \\sim \\text{Poisson}(\\alpha)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$e^{-\\alpha(1-z)}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$e^{\\alpha(1-z)}$$",
+              "isCorrect": false,
+              "trapNote": "Sign trap: at $z=0$, $P(0)$ must equal $P_0 = e^{-\\alpha}$, not $e^{+\\alpha}$!"
+            },
+            {
+              "id": "c",
+              "text": "$$e^{-\\alpha z}$$",
+              "isCorrect": false,
+              "trapNote": "Check $P(1)$: $e^{-\\alpha} \\neq 1$! Every valid PGF must satisfy $P(1)=1$."
+            },
+            {
+              "id": "d",
+              "text": "$$\\frac{\\alpha}{\\alpha + 1 - z}$$",
+              "isCorrect": false,
+              "trapNote": "Rational PGFs belong to Geometric, not Poisson."
+            }
+          ],
+          "explanation": "$\\sum_{k=0}^\\infty \\frac{\\alpha^k e^{-\\alpha}}{k!} z^k = e^{-\\alpha} e^{\\alpha z} = e^{-\\alpha(1-z)}$. Quick check: $P(1) = 1$ and $P(0) = e^{-\\alpha}$.",
+          "grandIdea": "Instant sanity check on ANY PGF: plug in $z=1$ (must equal $1$) and $z=0$ (must equal $P_0$).",
+          "tags": [
+            "poisson",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "formula_mcq",
+          "prompt": "For a 0-based Geometric($\\rho$) RV with $P_k = (1-\\rho)\\rho^k$ ($k \\ge 0$), what is its z-transform $P(z)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\frac{1-\\rho}{1-\\rho z}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\frac{(1-\\rho)z}{1-\\rho z}$$",
+              "isCorrect": false,
+              "trapNote": "That has $P(0) = 0$, which is 1-based Geometric ($k \\ge 1$)."
+            },
+            {
+              "id": "c",
+              "text": "$$\\frac{1-\\rho}{1+\\rho z}$$",
+              "isCorrect": false,
+              "trapNote": "Check $P(1)$: $\\frac{1-\\rho}{1+\\rho} \\neq 1$."
+            },
+            {
+              "id": "d",
+              "text": "$$\\frac{1}{1-\\rho z}$$",
+              "isCorrect": false,
+              "trapNote": "Missing normalization factor $(1-\\rho)$; $P(1)$ would be $\\frac{1}{1-\\rho} \\neq 1$."
+            }
+          ],
+          "explanation": "$P(z) = (1-\\rho)\\sum_{k=0}^\\infty (\\rho z)^k = \\frac{1-\\rho}{1-\\rho z}$ for $|\\rho z| < 1$.",
+          "grandIdea": "Plug in $z=1$ ($=1$) and $z=0$ ($=1-\\rho = P_0$) to separate 0-based from 1-based instantly.",
+          "tags": [
+            "geometric",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "formula_mcq",
+          "prompt": "In a bulk-arrival process, $N$ independent batches arrive (PGF $P_N(z)$), and each batch contains $X_i$ i.i.d. packets (PGF $P_X(z)$). What is the PGF of total packets $S = \\sum_{i=1}^N X_i$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P_S(z) = P_N(P_X(z))$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$P_S(z) = P_N(z) \\cdot P_X(z)$$",
+              "isCorrect": false,
+              "trapNote": "Product is for a fixed sum $X+Y$, not a random number $N$ of terms."
+            },
+            {
+              "id": "c",
+              "text": "$$P_S(z) = P_X(P_N(z))$$",
+              "isCorrect": false,
+              "trapNote": "Order trap: outer PGF is the count $N$, inner PGF is the batch size $X$."
+            }
+          ],
+          "explanation": "Conditioning on $N=n$ gives $\\mathbb{E}[z^S \\mid N=n] = [P_X(z)]^n$, and averaging over $N$ yields $P_N(P_X(z))$.",
+          "grandIdea": "Random sum of i.i.d. RVs $\\implies$ compose PGFs: $P_{\\text{count}}(P_{\\text{size}}(z))$.",
+          "tags": [
+            "bulk-arrivals",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "concept_mcq",
+          "prompt": "How do you recover an individual probability $P_k = P(X=k)$ directly from the z-transform $P(z)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P_k = \\frac{1}{k!} \\left.\\frac{d^k P(z)}{dz^k}\\right|_{z=0}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$P_k = \\left.\\frac{d^k P(z)}{dz^k}\\right|_{z=1}$$",
+              "isCorrect": false,
+              "trapNote": "Evaluating derivatives at $z=1$ gives factorial moments, not $P_k$."
+            },
+            {
+              "id": "c",
+              "text": "$$P_k = \\frac{1}{k!} \\left.\\frac{d^k P(z)}{dz^k}\\right|_{z=1}$$",
+              "isCorrect": false,
+              "trapNote": "Inversion is evaluated at $z=0$ (Taylor series around $0$), not $z=1$."
+            }
+          ],
+          "explanation": "Since $P(z) = \\sum_{k=0}^\\infty P_k z^k$ is a Maclaurin series, $P_k$ is the $k$-th Taylor coefficient at $z=0$.",
+          "grandIdea": "$z=0$ recovers probabilities $P_k$; $z=1$ recovers moments!",
+          "tags": [
+            "inversion",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "strategy_mcq",
+          "prompt": "Two independent arrival streams $X \\sim \\text{Poisson}(\\alpha_1)$ and $Y \\sim \\text{Poisson}(\\alpha_2)$ merge. What is the cleanest way to prove $Z = X + Y \\sim \\text{Poisson}(\\alpha_1 + \\alpha_2)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Multiply their z-transforms: $P_Z(z) = e^{-\\alpha_1(1-z)} e^{-\\alpha_2(1-z)} = e^{-(\\alpha_1+\\alpha_2)(1-z)}$ and invert by inspection",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Compute the discrete convolution $\\sum_{j=0}^k P_X(j)P_Y(k-j)$ directly",
+              "isCorrect": false,
+              "trapNote": "Valid, but algebraically tedious compared to PGF multiplication."
+            },
+            {
+              "id": "c",
+              "text": "Add their means and assume normality",
+              "isCorrect": false,
+              "trapNote": "Sum of Poissons is exact Poisson, not Gaussian."
+            }
+          ],
+          "explanation": "Independence turns discrete convolution into PGF multiplication, and uniqueness of the z-transform identifies $\\text{Poisson}(\\alpha_1 + \\alpha_2)$ immediately.",
+          "grandIdea": "Convolution in $k$-domain $\\leftrightarrow$ Multiplication in $z$-domain.",
+          "tags": [
+            "poisson",
+            "convolution",
+            "strategy"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "concept_mcq",
+          "prompt": "What is the PGF of $X \\sim \\text{Binomial}(n, p)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$(1 - p + pz)^n$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$(p + (1-p)z)^n$$",
+              "isCorrect": false,
+              "trapNote": "Check $P(0)$: $P_0$ must be $(1-p)^n$, not $p^n$."
+            },
+            {
+              "id": "c",
+              "text": "$$1 - p + pz^n$$",
+              "isCorrect": false,
+              "trapNote": "This is for a single scaled Bernoulli, not a sum of $n$ trials."
+            }
+          ],
+          "explanation": "Since $\\text{Binomial}(n,p)$ is the sum of $n$ i.i.d. $\\text{Bernoulli}(p)$ RVs (each with PGF $1-p+pz$), multiplying $n$ copies gives $(1-p+pz)^n$.",
+          "grandIdea": "Raising a Bernoulli PGF to the $n$-th power immediately gives the Binomial PGF.",
+          "tags": [
+            "binomial",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "short_recall",
+          "prompt": "For $M/M/1$ occupancy $P(z) = \\frac{1-\\rho}{1-\\rho z}$, compute $P'(1)$ to find $\\bar{N}$.",
+          "answerText": "$$P'(z) = \\frac{(1-\\rho)\\rho}{(1-\\rho z)^2} \\implies \\bar{N} = P'(1) = \\frac{(1-\\rho)\\rho}{(1-\\rho)^2} = \\frac{\\rho}{1-\\rho}$$",
+          "explanation": "One derivative at $z=1$ gives the mean without summing an infinite arithmetico-geometric series.",
+          "grandIdea": "Differentiate $P(z)$ and set $z=1$ to extract $\\bar{N}$ in two lines.",
+          "tags": [
+            "mm1",
+            "z-transform"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "short_recall",
+          "prompt": "What are the values of $P(1)$, $P'(1)$, and $P''(1)$ for any valid z-transform $P(z)$?",
+          "answerText": "$$P(1) = 1, \\qquad P'(1) = \\mathbb{E}[X], \\qquad P''(1) = \\mathbb{E}[X(X-1)] = \\mathbb{E}[X^2] - \\mathbb{E}[X]$$",
+          "explanation": "Evaluating at $z=1$ collapses all $z^k$ powers to $1$, leaving sums of moments.",
+          "grandIdea": "$z=1$ is the moment-extraction point of any PGF.",
+          "tags": [
+            "z-transform",
+            "moments"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "grand_idea_recall",
+          "prompt": "Why does Kleinrock teach z-transforms in Section 2.1 before Markov chains and M/G/1 queues?",
+          "answerText": "Because z-transforms convert messy discrete convolutions (sums of independent RVs) into simple products and turn difference equations for $P_k$ into algebraic equations for $P(z)$ (e.g., the Pollaczek–Khinchine transform).",
+          "explanation": "Transform methods trade calculus/infinite sums for algebra.",
+          "grandIdea": "Transforms turn convolutions into multiplication and recurrences into algebra.",
+          "tags": [
+            "z-transform",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_1_ztransform:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_1_ztransform",
+          "type": "short_recall",
+          "prompt": "What quick two-point sanity check catches 90% of algebra mistakes in a PGF $P(z)$?",
+          "answerText": "Check $P(1) = 1$ (normalization) and $P(0) = P_0$ (empty/zero-state probability).",
+          "explanation": "If $P(1) \\neq 1$ or $P(0) \\neq P(X=0)$, your z-transform has a missing factor or flipped sign.",
+          "grandIdea": "Always test $z=1$ and $z=0$ before differentiating a PGF!",
+          "tags": [
+            "z-transform",
+            "sanity-check"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_2_stochastic",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.2: Stochastic Processes, Stationarity & Markov Property",
+      "summary": "Kleinrock's 4-way classification, SSS vs WSS, ergodicity, independent increments, and state expansion.",
+      "order": 3,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "formula_tf",
+          "prompt": "True or False: If a Markov chain is time-homogeneous, must it also be a stationary process from $t=0$?",
+          "formula": "$$\\text{Time-Homogeneous} \\implies \\text{Stationary Process}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Never equate constant transition rules with steady-state probabilities."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! Time-homogeneous means the transition RULES do not depend on clock time $t$, whereas stationary means the state probabilities $P(X(t)=x)$ have settled and no longer change with $t$ (e.g., an $M/M/1$ starting empty at $t=0$ is time-homogeneous but not stationary during warm-up).",
+          "grandIdea": "Time-homogeneous = constant rules; Stationary = constant state distribution.",
+          "tags": [
+            "stationarity",
+            "time-homogeneous",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "formula_tf",
+          "prompt": "True or False: Does every process with independent increments satisfy the Markov property?",
+          "formula": "$$\\text{Independent Increments} \\implies \\text{Markov Property}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Remember queue occupancy $N(t)$ cannot jump by $-1$ when $N(t)=0$, so increments are NOT independent."
+            }
+          ],
+          "explanation": "True! Writing $X(t_{n+1}) = X(t_n) + [X(t_{n+1}) - X(t_n)]$ shows the future increment is independent of all past states $X(t_0), \\dots, X(t_n)$ (e.g., Poisson process). However, the converse is false: queue occupancy $N(t)$ is Markov without having independent increments.",
+          "grandIdea": "Independent increments $\\implies$ Markov, but Markov $\\not\\implies$ independent increments.",
+          "tags": [
+            "markov",
+            "independent-increments"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "concept_mcq",
+          "prompt": "In Kleinrock's 4-way classification, what type of stochastic process is the customer waiting time $W_n$ in a $G/G/1$ queue (Lindley's equation $W_{n+1} = \\max(0, W_n + X_n - \\tau_{n+1})$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Discrete-time, continuous-state process",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Discrete-time Markov chain (discrete-state)",
+              "isCorrect": false,
+              "trapNote": "Waiting time $W_n \\in [0, \\infty)$ is continuous-valued, not countable."
+            },
+            {
+              "id": "c",
+              "text": "Continuous-time, continuous-state process",
+              "isCorrect": false,
+              "trapNote": "It is indexed by customer number $n \\in \\{1,2,\\dots\\}$, not continuous time $t$."
+            }
+          ],
+          "explanation": "Indexed by customer $n$ (discrete time) and taking values in $[0, \\infty)$ (continuous state).",
+          "grandIdea": "Always classify along TWO axes: Time Index $T$ (customer $n$ vs clock $t$) and State Space $S$.",
+          "tags": [
+            "classification",
+            "lindley"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "concept_mcq",
+          "prompt": "Why is the Poisson counting process $N(t)$ NOT wide-sense stationary (WSS), even though its arrivals occur at constant rate $\\lambda$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Its mean $\\mathbb{E}[N(t)] = \\lambda t$ grows with $t$; instead, it has stationary increments",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Its interarrival times are not exponential",
+              "isCorrect": false,
+              "trapNote": "Poisson interarrivals are $\\text{Exp}(\\lambda)$."
+            },
+            {
+              "id": "c",
+              "text": "It lacks the Markov property",
+              "isCorrect": false,
+              "trapNote": "Poisson $N(t)$ is a Markov process."
+            }
+          ],
+          "explanation": "A WSS process must have constant mean $\\mu$ and variance $\\sigma^2$. A counting process grows without bound, so we use stationary increments instead.",
+          "grandIdea": "Counting processes aren't stationary; they have stationary increments.",
+          "tags": [
+            "stationarity",
+            "poisson"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "concept_mcq",
+          "prompt": "Consider $X(t) = A$ for all $t$, where $A \\in \\{-1, +1\\}$ with $P(A=1)=P(A=-1)=0.5$. Which statement is true?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$X(t)$ is strictly stationary (SSS) but NOT ergodic",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$X(t)$ is ergodic because every realization is flat",
+              "isCorrect": false,
+              "trapNote": "Each sample path has time average $+1$ or $-1$, never matching ensemble mean $0$."
+            },
+            {
+              "id": "c",
+              "text": "$X(t)$ is neither stationary nor Markov",
+              "isCorrect": false,
+              "trapNote": "All finite-dimensional distributions are shift-invariant."
+            }
+          ],
+          "explanation": "Ensemble average is $\\mathbb{E}[X(t)] = 0$, whereas any single sample path has time average $+1$ or $-1 \\neq 0$.",
+          "grandIdea": "Ergodicity = time average along one infinite trace equals ensemble average across realizations.",
+          "tags": [
+            "ergodicity",
+            "counterexample"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "strategy_mcq",
+          "prompt": "In an $M/E_2/1$ queue (Poisson arrivals, 2-stage Erlang service), scalar queue count $N(t)$ is NOT Markov. How does Kleinrock's state-expansion trick make it Markov?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Expand the state to the vector $X(t) = (N(t), S(t))$ where $S(t) \\in \\{1, 2\\}$ tracks the current exponential service stage",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Replace the Erlang service with a deterministic service time",
+              "isCorrect": false,
+              "trapNote": "Deterministic service is even less memoryless."
+            },
+            {
+              "id": "c",
+              "text": "Sample $N(t)$ only at arrival instants",
+              "isCorrect": false,
+              "trapNote": "In $M/E_2/1$, arrival instants still don't erase remaining service stage."
+            }
+          ],
+          "explanation": "Each stage of $E_2$ is individually exponential (memoryless), so adding the discrete stage $S(t)$ restores the Markov property.",
+          "grandIdea": "Method of Stages: add auxiliary state variables until every remaining timer is memoryless.",
+          "tags": [
+            "state-expansion",
+            "method-of-stages"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "concept_mcq",
+          "prompt": "When are Wide-Sense Stationarity (WSS) and Strict-Sense Stationarity (SSS) equivalent?",
+          "options": [
+            {
+              "id": "a",
+              "text": "For Gaussian processes (since a Gaussian process is completely determined by its mean and autocovariance)",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "For all Markov processes",
+              "isCorrect": false,
+              "trapNote": "Higher moments can vary with $t$ even if mean/covariance are constant."
+            },
+            {
+              "id": "c",
+              "text": "Never—SSS is always strictly stronger",
+              "isCorrect": false,
+              "trapNote": "Gaussian processes are the famous exception."
+            }
+          ],
+          "explanation": "Every SSS process with finite second moment is WSS, and for Gaussian processes the converse holds too.",
+          "grandIdea": "SSS $\\implies$ WSS always; WSS $\\implies$ SSS for Gaussian processes.",
+          "tags": [
+            "wss",
+            "sss"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "formula_mcq",
+          "prompt": "How does the Markov property simplify an $n$-th order joint probability $P(X_0=x_0, X_1=x_1, \\dots, X_n=x_n)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P(X_0=x_0) \\prod_{k=0}^{n-1} P(X_{k+1}=x_{k+1} \\mid X_k=x_k)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\prod_{k=0}^{n} P(X_k=x_k)$$",
+              "isCorrect": false,
+              "trapNote": "That assumes full independence, not Markov dependence."
+            },
+            {
+              "id": "c",
+              "text": "$$P(X_n=x_n) \\prod_{k=0}^{n-1} P(X_k=x_k \\mid X_{k+1}=x_{k+1})$$",
+              "isCorrect": false,
+              "trapNote": "Chain rule runs forward from $X_0$."
+            }
+          ],
+          "explanation": "Conditioning iteratively on the past collapses each factor to depend only on the immediately preceding state $X_k$.",
+          "grandIdea": "Markov turns a full $n$-dimensional joint distribution into a chain product of 1-step transitions.",
+          "tags": [
+            "markov",
+            "factorization"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "short_recall",
+          "prompt": "Why does specifying only the 1st-order marginal CDF $F_{X(t)}(x)$ fail to completely specify a stochastic process?",
+          "answerText": "Two processes can have identical marginal distributions at every $t$ yet completely different time correlations; complete specification requires all $n$-th order joint CDFs $F_{X(t_1),\\dots,X(t_n)}(x_1,\\dots,x_n)$.",
+          "explanation": "For example, an i.i.d. coin-flip sequence vs a constant process $X(t)=A$ have identical marginals at every $t$!",
+          "grandIdea": "Marginals ignore time dependence; you need all $n$-th order joint distributions.",
+          "tags": [
+            "stochastic-process"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "short_recall",
+          "prompt": "What distribution MUST holding times in a discrete-state Markov process follow in discrete time vs continuous time?",
+          "answerText": "Discrete time (DTMC): $\\text{Geometric}(1 - p_{ii})$ steps. Continuous time (CTMC): $\\text{Exponential}(q_i)$ time units.",
+          "explanation": "Because the Markov property forbids elapsed time in state $i$ from affecting the exit probability, holding times must be memoryless.",
+          "grandIdea": "Markov + discrete state space forces memoryless holding times (Geometric or Exponential).",
+          "tags": [
+            "holding-time",
+            "markov"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "grand_idea_recall",
+          "prompt": "Why is ergodicity practically essential for queueing simulations and real network measurements?",
+          "answerText": "In practice you only observe ONE long sample path, not an ensemble of thousands of parallel universes. Ergodicity guarantees that the single-run time average converges to the theoretical ensemble expectation $\\mathbb{E}[N]$.",
+          "explanation": "Without ergodicity, measuring a single trace would not estimate the theoretical average.",
+          "grandIdea": "Ergodicity lets one long simulation trace stand in for the whole probability ensemble.",
+          "tags": [
+            "ergodicity",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_2_stochastic:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_2_stochastic",
+          "type": "short_recall",
+          "prompt": "Name the 4 objects obtained from $X(t, \\omega)$ by fixing neither, $\\omega_0$, $t_0$, or both.",
+          "answerText": "1. Neither fixed: stochastic process (ensemble). 2. Fix $\\omega_0$: sample function / realization. 3. Fix $t_0$: ordinary random variable. 4. Fix both: a real number.",
+          "explanation": "Viewing $X(t, \\omega)$ as a 2-variable function clarifies why time-averages integrate over $t$ while expectations integrate over $\\omega$.",
+          "grandIdea": "Fix $\\omega$ $\\to$ curve in time; fix $t$ $\\to$ random variable.",
+          "tags": [
+            "stochastic-process",
+            "definition"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_3_dtmc",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.3: Discrete-Time Markov Chains (DTMCs)",
+      "summary": "Transition matrix P, Chapman-Kolmogorov, recurrence vs transience, periodicity, and solving pi = pi P.",
+      "order": 4,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "formula_tf",
+          "prompt": "True or False: Can a finite irreducible Discrete-Time Markov Chain have a null recurrent state?",
+          "formula": "$$\\text{Finite Irreducible DTMC} \\implies \\text{All states positive recurrent } (\\bar{T}_{ii} < \\infty)$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false
+            }
+          ],
+          "explanation": "True! Null recurrence ($f_{ii}=1$ but $\\bar{T}_{ii}=\\infty$) is ONLY possible in infinite state spaces. Every finite irreducible DTMC is positive recurrent.",
+          "grandIdea": "Finite + Irreducible $\\implies$ automatically positive recurrent.",
+          "tags": [
+            "dtmc",
+            "recurrence"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "formula_tf",
+          "prompt": "True or False: In a DTMC transition matrix $P = [p_{ij}]$, do the COLUMNS sum to 1?",
+          "formula": "$$\\sum_{i \\in S} p_{ij} = 1 \\quad \\forall j \\in S$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Row-sum = 1 for $P$ (and $\\pi = \\pi P$ is a row vector on the left)."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! In Kleinrock's row-stochastic convention, each ROW sums to 1: $\\sum_{j \\in S} p_{ij} = 1$ (since from state $i$, the chain must transition to some state $j$).",
+          "grandIdea": "Rows sum to 1 in $P$; columns sum to 0 in $Q$? No—BOTH $P$ (sum=1) and $Q$ (sum=0) are row-sum rules!",
+          "tags": [
+            "dtmc",
+            "transition-matrix",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "formula_mcq",
+          "prompt": "Which matrix equation expresses the Chapman–Kolmogorov relation for $n$-step transitions in a time-homogeneous DTMC?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P^{(n+m)} = P^{(n)} P^{(m)} \\implies P^{(n)} = P^n$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$P^{(n+m)} = P^{(n)} + P^{(m)}$$",
+              "isCorrect": false,
+              "trapNote": "Probabilities over consecutive steps multiply along paths, not add."
+            },
+            {
+              "id": "c",
+              "text": "$$P^{(n)} = n P$$",
+              "isCorrect": false,
+              "trapNote": "Multiplying $P$ by scalar $n$ violates row-sum $= 1$."
+            }
+          ],
+          "explanation": "$p_{ij}^{(n+m)} = \\sum_{k \\in S} p_{ik}^{(n)} p_{kj}^{(m)}$ is literally matrix multiplication of $P^{(n)}$ and $P^{(m)}$.",
+          "grandIdea": "$n$-step DTMC transitions = $n$-th matrix power $P^n$.",
+          "tags": [
+            "chapman-kolmogorov",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "concept_mcq",
+          "prompt": "How is the period $d(i)$ of state $i$ defined, and what guarantees aperiodicity ($d(i) = 1$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$d(i) = \\gcd\\{n \\ge 1 : p_{ii}^{(n)} > 0\\}$; any self-loop $p_{ii} > 0$ immediately guarantees $d(i)=1$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$d(i) = \\min\\{n \\ge 1 : p_{ii}^{(n)} > 0\\}$; requires $p_{ii} = 1$",
+              "isCorrect": false,
+              "trapNote": "It is the greatest common divisor (gcd), not the minimum, and $p_{ii} > 0$ suffices."
+            },
+            {
+              "id": "c",
+              "text": "$d(i)$ is the number of states in the communicating class",
+              "isCorrect": false,
+              "trapNote": "Period is based on return step counts, not class size."
+            }
+          ],
+          "explanation": "If $p_{ii} > 0$, then $1$ is in the set $\\{n \\ge 1 : p_{ii}^{(n)} > 0\\}$, so $\\gcd$ must be $1$. Moreover, periodicity is a class property.",
+          "grandIdea": "One self-loop ($p_{ii} > 0$) makes an entire irreducible class aperiodic.",
+          "tags": [
+            "periodicity",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "concept_mcq",
+          "prompt": "Which three properties together define an ergodic DTMC (guaranteeing a unique limiting distribution $\\lim_{n\\to\\infty} p_{ij}^{(n)} = \\pi_j$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Irreducible, aperiodic, and positive recurrent",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Irreducible, periodic, and transient",
+              "isCorrect": false,
+              "trapNote": "Transient chains have $p_{ij}^{(n)} \\to 0$."
+            },
+            {
+              "id": "c",
+              "text": "Reducible, aperiodic, and finite",
+              "isCorrect": false,
+              "trapNote": "Reducible chains depend on the initial state."
+            }
+          ],
+          "explanation": "Irreducibility ensures one class, positive recurrence ensures non-zero steady-state weights, and aperiodicity ensures convergence instead of oscillation.",
+          "grandIdea": "Ergodic DTMC = Irreducible + Aperiodic + Positive Recurrent.",
+          "tags": [
+            "ergodic",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "strategy_mcq",
+          "prompt": "When solving $\\pi = \\pi P$ for an $N$-state ergodic DTMC, why do you always drop one equation and replace it with $\\sum_j \\pi_j = 1$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because the rows of $P$ sum to 1, the linear system $\\pi(I - P) = 0$ is rank-deficient (one equation is redundant)",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because one state always has $\\pi_j = 0$",
+              "isCorrect": false,
+              "trapNote": "In an irreducible positive recurrent chain, every $\\pi_j > 0$."
+            },
+            {
+              "id": "c",
+              "text": "Because $P$ is symmetric",
+              "isCorrect": false,
+              "trapNote": "$P$ is generally not symmetric."
+            }
+          ],
+          "explanation": "Any $N-1$ balance equations plus the normalization equation $\\sum \\pi_j = 1$ give a unique solution.",
+          "grandIdea": "Never panic when one $\\pi = \\pi P$ equation looks redundant—it ALWAYS is, and $\\sum \\pi_j = 1$ supplies the missing constraint.",
+          "tags": [
+            "stationary",
+            "strategy"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "concept_mcq",
+          "prompt": "If state $i$ is transient ($f_{ii} < 1$), what happens to $\\lim_{n \\to \\infty} p_{ij}^{(n)}$ and the expected number of visits to $i$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The chain visits $i$ only finitely many times with probability 1, and $\\lim_{n\\to\\infty} p_{ji}^{(n)} = 0$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "The chain visits $i$ infinitely often with finite mean return time",
+              "isCorrect": false,
+              "trapNote": "That is positive recurrence."
+            },
+            {
+              "id": "c",
+              "text": "$\\pi_i > 0$ in steady state",
+              "isCorrect": false,
+              "trapNote": "Transient states carry $0$ steady-state probability."
+            }
+          ],
+          "explanation": "Once a transient state is exited, there is a positive probability $1 - f_{ii} > 0$ of never returning; by Borel–Cantelli, it is visited finitely many times.",
+          "grandIdea": "Transient states have $\\pi_i = 0$ and only finitely many visits.",
+          "tags": [
+            "transience",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "formula_mcq",
+          "prompt": "For the 3-state buffer $P = \\begin{bmatrix} 0.5 & 0.5 & 0 \\\\ 0.25 & 0.5 & 0.25 \\\\ 0 & 0.5 & 0.5 \\end{bmatrix}$, what is the stationary distribution $\\pi = (\\pi_0, \\pi_1, \\pi_2)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$(0.25, 0.50, 0.25)$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$(1/3, 1/3, 1/3)$",
+              "isCorrect": false,
+              "trapNote": "$P$ is not doubly stochastic (column 1 sums to $1.5$, column 0 sums to $0.75$)."
+            },
+            {
+              "id": "c",
+              "text": "$(0.50, 0.25, 0.25)$",
+              "isCorrect": false,
+              "trapNote": "Check $\\pi_0 = 0.5\\pi_0 + 0.25\\pi_1 \\implies \\pi_1 = 2\\pi_0$."
+            }
+          ],
+          "explanation": "$\\pi_0 = 0.5\\pi_0 + 0.25\\pi_1 \\implies \\pi_1 = 2\\pi_0$, and $\\pi_2 = 0.25\\pi_1 + 0.5\\pi_2 \\implies \\pi_2 = \\pi_0$. Normalizing $4\\pi_0 = 1$ gives $(0.25, 0.50, 0.25)$.",
+          "grandIdea": "Solve boundary equations first ($\\pi_0, \\pi_2$ in terms of $\\pi_1$), then normalize.",
+          "tags": [
+            "dtmc",
+            "example"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "short_recall",
+          "prompt": "Define 'accessibility' ($i \\to j$), 'communication' ($i \\leftrightarrow j$), and 'irreducibility' in a DTMC.",
+          "answerText": "$i \\to j$ if $p_{ij}^{(n)} > 0$ for some $n \\ge 0$; $i \\leftrightarrow j$ if both $i \\to j$ and $j \\to i$; irreducible if all states belong to a single communicating class.",
+          "explanation": "Communication is an equivalence relation that partitions $S$ into disjoint communicating classes.",
+          "grandIdea": "Irreducible = every state can eventually reach every other state.",
+          "tags": [
+            "dtmc",
+            "classes"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "short_recall",
+          "prompt": "What is the holding time distribution in state $i$ of a DTMC with self-loop probability $p_{ii}$?",
+          "answerText": "$T_i \\sim \\text{Geometric}(1 - p_{ii})$ steps on $\\{1, 2, 3, \\dots\\}$, with $P(T_i = k) = p_{ii}^{k-1}(1 - p_{ii})$ and mean $\\frac{1}{1 - p_{ii}}$.",
+          "explanation": "At each tick, staying in $i$ is a failure (prob $p_{ii}$) and leaving $i$ is a success (prob $1 - p_{ii}$).",
+          "grandIdea": "Self-loop probability $p_{ii}$ sets the Geometric holding time.",
+          "tags": [
+            "holding-time",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "grand_idea_recall",
+          "prompt": "Which DTMC properties are 'class properties' (shared by every state in the same communicating class)?",
+          "answerText": "Recurrence vs. transience, positive vs. null recurrence, and periodicity $d(i)$ are all class properties.",
+          "explanation": "If two states communicate, you can travel from one to the other and back in finite steps, forcing their return behavior and gcd periods to match.",
+          "grandIdea": "Inside one communicating class, all states share the same recurrence type and period.",
+          "tags": [
+            "class-property",
+            "dtmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_dtmc:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_dtmc",
+          "type": "short_recall",
+          "prompt": "When is a finite DTMC guaranteed to have uniform stationary distribution $\\pi_j = 1/N$?",
+          "answerText": "When $P$ is doubly stochastic (both every row AND every column sum to 1), provided it is irreducible.",
+          "explanation": "Plug $\\pi_j = 1/N$ into $\\pi_j = \\sum_i \\pi_i p_{ij} = \\frac{1}{N} \\sum_i p_{ij} = \\frac{1}{N} \\cdot 1$.",
+          "grandIdea": "Doubly stochastic irreducible $N$-state $P \\implies$ uniform $\\pi_j = 1/N$.",
+          "tags": [
+            "dtmc",
+            "shortcut"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_4_ctmc",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.4: Continuous-Time Markov Chains (CTMCs)",
+      "summary": "Generator matrix Q, exponential race holding times, Kolmogorov equations, global balance pi Q = 0, and Embedded MC.",
+      "order": 5,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "formula_tf",
+          "prompt": "True or False: In a CTMC infinitesimal generator matrix $Q = [q_{ij}]$, do the rows sum to $1$?",
+          "formula": "$$\\sum_{j \\in S} q_{ij} = 1 \\quad \\forall i \\in S$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Row-sum is $0$ for $Q$, not $1$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! Every row of $Q$ sums to $0$, because the diagonal is defined as $q_{ii} = -q_i = -\\sum_{j \\neq i} q_{ij}$.",
+          "grandIdea": "Rows of $P$ (DTMC) sum to $1$; rows of $Q$ (CTMC) sum to $0$!",
+          "tags": [
+            "ctmc",
+            "generator",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "formula_tf",
+          "prompt": "True or False: Does the Embedded Markov Chain stationary distribution $v = vR$ equal the CTMC steady-state time distribution $\\pi$?",
+          "formula": "$$v_i = \\pi_i \\quad \\text{for all states } i$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Transitions fraction ($v_i$) $\\neq$ Time fraction ($\\pi_i$) unless $q_i$ is constant."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! $v_i$ is the fraction of TRANSITIONS entering state $i$, whereas $\\pi_i$ is the fraction of TIME spent in state $i$. They are equal only if all states have the same exit rate $q_i$!",
+          "grandIdea": "Weight each EMC visit $v_i$ by its mean holding time $1/q_i$ to get CTMC time fraction $\\pi_i$.",
+          "tags": [
+            "embedded-mc",
+            "ctmc",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "formula_mcq",
+          "prompt": "How do you convert the Embedded Markov Chain stationary distribution $v$ into the CTMC stationary distribution $\\pi$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\pi_i = \\frac{v_i / q_i}{\\sum_{k \\in S} v_k / q_k}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\pi_i = \\frac{v_i q_i}{\\sum_{k \\in S} v_k q_k}$$",
+              "isCorrect": false,
+              "trapNote": "Mean holding time is $1/q_i$, not $q_i$! Multiplying by $q_i$ gives higher weight to faster-exiting states."
+            },
+            {
+              "id": "c",
+              "text": "$$\\pi_i = v_i (1 - q_i)$$",
+              "isCorrect": false,
+              "trapNote": "$q_i$ is a rate in $[0, \\infty)$, not a probability."
+            }
+          ],
+          "explanation": "Each visit to state $i$ lasts $1/q_i$ on average, so total time in $i$ is proportional to $v_i \\cdot (1/q_i)$.",
+          "grandIdea": "Time fraction $\\propto$ (visit frequency $v_i$) $\\times$ (mean stay $1/q_i$).",
+          "tags": [
+            "embedded-mc",
+            "formula"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "concept_mcq",
+          "prompt": "In state $i$ of a CTMC, independent exponential clocks with rates $q_{ij}$ ($j \\neq i$) race against each other. What is the holding time distribution and jump probability?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Holding time $\\sim \\text{Exp}(q_i)$ where $q_i = \\sum_{j \\neq i} q_{ij}$, and jump probability $r_{ij} = q_{ij} / q_i$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Holding time $\\sim \\text{Exp}(\\min q_{ij})$ and jump probability $r_{ij} = q_i / q_{ij}$",
+              "isCorrect": false,
+              "trapNote": "Minimum of independent exponentials has rate equal to the SUM of rates."
+            },
+            {
+              "id": "c",
+              "text": "Holding time $\\sim \\text{Geometric}(q_i)$",
+              "isCorrect": false,
+              "trapNote": "Continuous-time holding times are Exponential, not Geometric."
+            }
+          ],
+          "explanation": "The minimum of independent $\\text{Exp}(q_{ij})$ timers is $\\text{Exp}(\\sum_{j\\neq i} q_{ij})$, and clock $j$ wins with probability $q_{ij}/q_i$.",
+          "grandIdea": "Competing Exponentials: rate of first event = SUM of rates; winner prob = rate / sum.",
+          "tags": [
+            "competing-exponentials",
+            "ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "formula_mcq",
+          "prompt": "Which equations are the Kolmogorov Forward and Backward equations for $P(t) = [p_{ij}(t)]$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Forward: $\\frac{d}{dt}P(t) = P(t)Q$; Backward: $\\frac{d}{dt}P(t) = Q P(t)$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Forward: $\\frac{d}{dt}P(t) = Q P(t)$; Backward: $\\frac{d}{dt}P(t) = P(t)Q$",
+              "isCorrect": false,
+              "trapNote": "Order of $P(t)$ and $Q$ is swapped."
+            },
+            {
+              "id": "c",
+              "text": "Both equal $P(t)Q + QP(t)$",
+              "isCorrect": false,
+              "trapNote": "Forward conditions on the last jump; Backward conditions on the first jump."
+            }
+          ],
+          "explanation": "Forward ($P(t)Q$) differentiates at the destination end; Backward ($QP(t)$) differentiates at the starting end.",
+          "grandIdea": "Steady state sets $\\frac{d}{dt}P(t) \\to 0$ in the Forward equation, giving $\\pi Q = 0$.",
+          "tags": [
+            "kolmogorov",
+            "ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "concept_mcq",
+          "prompt": "What is the physical meaning of the global balance equation $\\pi_j q_j = \\sum_{i \\neq j} \\pi_i q_{ij}$ (from $\\pi Q = 0$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Total probability flow rate OUT of state $j$ equals total probability flow rate INTO state $j$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Probability of entering $j$ equals probability of staying in $j$ for 1 second",
+              "isCorrect": false,
+              "trapNote": "Global balance equates flow RATES, not probabilities."
+            },
+            {
+              "id": "c",
+              "text": "Each pair of states $(i, j)$ has equal flow $\\pi_i q_{ij} = \\pi_j q_{ji}$",
+              "isCorrect": false,
+              "trapNote": "That is detailed/local balance, which holds for reversible/birth-death chains, not all CTMCs."
+            }
+          ],
+          "explanation": "Rewriting $\\sum_i \\pi_i q_{ij} = 0$ with $q_{jj} = -q_j$ gives $\\pi_j q_j = \\sum_{i \\neq j} \\pi_i q_{ij}$ (flow out = flow in).",
+          "grandIdea": "Global balance = flow out of node $j$ equals flow into node $j$.",
+          "tags": [
+            "global-balance",
+            "ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "strategy_mcq",
+          "prompt": "You are given a 4-state CTMC with loops (not purely 1D birth–death). Which balance equations MUST you write?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Global balance $\\pi Q = 0$ (flow out = flow in for each state) plus $\\sum \\pi_j = 1$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Local cut balance $\\lambda_k p_k = \\mu_{k+1} p_{k+1}$",
+              "isCorrect": false,
+              "trapNote": "Pairwise local balance can fail when there are cycles/loops."
+            },
+            {
+              "id": "c",
+              "text": "Solve $\\pi = \\pi Q$ directly",
+              "isCorrect": false,
+              "trapNote": "Careful! In DTMC it is $\\pi = \\pi P$, in CTMC it is $\\pi Q = 0$!"
+            }
+          ],
+          "explanation": "Local balance is guaranteed only for trees/1D birth-death chains; general CTMCs with cycles require $\\pi Q = 0$.",
+          "grandIdea": "DTMC: $\\pi = \\pi P$; CTMC: $\\pi Q = 0$.",
+          "tags": [
+            "global-balance",
+            "strategy"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "formula_mcq",
+          "prompt": "In a CTMC, how is $q_{ij}$ ($i \\neq j$) defined for a small step $\\Delta t \\to 0$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$P(X(t+\\Delta t) = j \\mid X(t) = i) = q_{ij} \\Delta t + o(\\Delta t)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$P(X(t+\\Delta t) = j \\mid X(t) = i) = e^{-q_{ij} \\Delta t}$$",
+              "isCorrect": false,
+              "trapNote": "$e^{-q_i \\Delta t}$ is the probability of NOT leaving state $i$."
+            },
+            {
+              "id": "c",
+              "text": "$$P(X(t+\\Delta t) = j \\mid X(t) = i) = q_{ij}$$",
+              "isCorrect": false,
+              "trapNote": "Rates must be multiplied by $\\Delta t$ to become probabilities."
+            }
+          ],
+          "explanation": "Over an infinitesimal $\\Delta t$, transition probability is linear in $\\Delta t$ with slope $q_{ij}$.",
+          "grandIdea": "Rates $\\times \\Delta t$ = infinitesimal jump probability.",
+          "tags": [
+            "ctmc",
+            "rates"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "short_recall",
+          "prompt": "Write the diagonal entries $q_{ii}$ and off-diagonal entries $r_{ij}$ of the Embedded Markov Chain $R$.",
+          "answerText": "$$q_{ii} = -q_i = -\\sum_{j \\neq i} q_{ij}, \\qquad r_{ij} = \\frac{q_{ij}}{q_i} \\; (i \\neq j), \\qquad r_{ii} = 0$$",
+          "explanation": "Because the EMC only records jumps between distinct states, self-transitions have $r_{ii} = 0$.",
+          "grandIdea": "EMC divides each outgoing rate $q_{ij}$ by total exit rate $q_i$.",
+          "tags": [
+            "embedded-mc",
+            "ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "short_recall",
+          "prompt": "What is the matrix exponential solution to $P'(t) = P(t)Q$ with $P(0) = I$ for a finite CTMC?",
+          "answerText": "$$P(t) = e^{Qt} = \\sum_{n=0}^{\\infty} \\frac{(Qt)^n}{n!}$$",
+          "explanation": "Analogous to scalar $y'(t) = qy(t) \\implies y(t) = e^{qt}$.",
+          "grandIdea": "$P(t) = e^{Qt}$ is the continuous-time analog of $P^n$.",
+          "tags": [
+            "ctmc",
+            "matrix-exponential"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "grand_idea_recall",
+          "prompt": "Why does $v_i = \\pi_i$ hold ONLY when all states have the same exit rate $q_i$, and when do they differ?",
+          "answerText": "Because $\\pi_i \\propto v_i / q_i$: if a state has a very small exit rate $q_i$ (long mean holding time $1/q_i$), the chain spends a large fraction of TIME there even if transitions into it are infrequent.",
+          "explanation": "Think of visiting a slow restaurant vs a fast drive-thru: equal visits ($v_i$), very different time spent ($\\pi_i$).",
+          "grandIdea": "Slow exit rate $q_i$ = long stay $1/q_i$ = inflated time-fraction $\\pi_i$.",
+          "tags": [
+            "embedded-mc",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_ctmc:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_ctmc",
+          "type": "short_recall",
+          "prompt": "Compare the governing equations, matrix row sums, and holding times of DTMCs vs CTMCs.",
+          "answerText": "DTMC: $P=[p_{ij}]$, row sum $1$, holding $\\text{Geometric}(1-p_{ii})$, balance $\\pi = \\pi P$. CTMC: $Q=[q_{ij}]$, row sum $0$, holding $\\text{Exp}(q_i)$, balance $\\pi Q = 0$.",
+          "explanation": "Every CTMC concept has a clean DTMC counterpart.",
+          "grandIdea": "Row sum 1 ($P$) vs Row sum 0 ($Q$); Geometric vs Exponential.",
+          "tags": [
+            "dtmc",
+            "ctmc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_5_birth_death",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.5a: Birth–Death Equilibrium, Regularity & Stability",
+      "summary": "Local cut-balance, product formula p_k, S_1 < infinity (ergodicity) vs S_2 = infinity (regularity), and M/M/2/3.",
+      "order": 6,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "formula_tf",
+          "prompt": "True or False: If a birth–death process is regular ($S_2 = \\infty$, non-explosive), must it also be ergodic ($S_1 < \\infty$)?",
+          "formula": "$$S_2 = \\infty \\;(\\text{Regular}) \\implies S_1 < \\infty \\;(\\text{Ergodic})$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Quiz cleanup trap: $\\lambda_k=(k+1)^2, \\mu_k=k^2$ is regular ($S_2=\\infty$) but NOT ergodic ($S_1=\\infty$)."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! For example, $\\lambda_k = (k+1)^2$ and $\\mu_k = k^2$ gives $\\pi_k = 1$ so $S_1 = \\sum \\pi_k = \\infty$ (non-ergodic / null recurrent), yet matching death rates pull it back so it does not explode ($S_2 = \\infty$, regular)!",
+          "grandIdea": "Regularity prevents explosion in finite time; Ergodicity ensures a normalizable steady state $p_0 > 0$.",
+          "tags": [
+            "regularity",
+            "ergodicity",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "formula_tf",
+          "prompt": "True or False: In a birth–death process, is local balance $\\lambda_k p_k = \\mu_{k+1} p_{k+1}$ valid for all $k \\ge 0$?",
+          "formula": "$$\\lambda_k p_k = \\mu_{k+1} p_{k+1} \\implies p_{k+1} = \\frac{\\lambda_k}{\\mu_{k+1}} p_k$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false
+            }
+          ],
+          "explanation": "True! Because a 1D birth–death chain can only step to $k+1$ or $k-1$, any probability crossing the cut between $k$ and $k+1$ must balance pairwise.",
+          "grandIdea": "1D nearest-neighbor topology turns global balance into exact pairwise cut-balance.",
+          "tags": [
+            "birth-death",
+            "local-balance"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "formula_mcq",
+          "prompt": "What is Kleinrock's closed-form product formula for $p_k$ and $p_0$ in a birth–death process?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$p_k = p_0 \\prod_{i=0}^{k-1} \\frac{\\lambda_i}{\\mu_{i+1}}, \\qquad p_0 = \\left(1 + \\sum_{k=1}^{\\infty} \\prod_{i=0}^{k-1} \\frac{\\lambda_i}{\\mu_{i+1}}\\right)^{-1}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$p_k = p_0 \\prod_{i=0}^{k-1} \\frac{\\lambda_i}{\\mu_i}$$",
+              "isCorrect": false,
+              "trapNote": "Index mismatch: death rate leaving $i+1$ back to $i$ is $\\mu_{i+1}$ (and $\\mu_0 = 0$!)."
+            },
+            {
+              "id": "c",
+              "text": "$$p_k = p_0 \\prod_{i=1}^{k} \\frac{\\mu_i}{\\lambda_{i-1}}$$",
+              "isCorrect": false,
+              "trapNote": "Inverted ratio: numerator is birth rate $\\lambda_i$, denominator is death rate $\\mu_{i+1}$."
+            }
+          ],
+          "explanation": "Iterating $p_{i+1} = \\frac{\\lambda_i}{\\mu_{i+1}} p_i$ from $i=0$ to $k-1$ gives the product, and $\\sum_{k=0}^\\infty p_k = 1$ gives $p_0$.",
+          "grandIdea": "Remember the cut between $i$ and $i+1$: $\\lambda_i$ pushes right, $\\mu_{i+1}$ pushes left.",
+          "tags": [
+            "birth-death",
+            "formula"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "concept_mcq",
+          "prompt": "A birth–death queue has $\\lambda = 6$, $\\mu_1 = 4$, and $\\mu_k = 8$ for $k \\ge 2$ (an $M/M/2$-like setup). What is $p_0$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$p_0 = \\frac{1}{7}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$p_0 = \\frac{1}{4}$$",
+              "isCorrect": false,
+              "trapNote": "Check weights: $\\pi_0 = 1$, $\\pi_1 = 6/4 = 1.5$, $\\pi_k = 1.5(6/8)^{k-1}$ for $k \\ge 2$."
+            },
+            {
+              "id": "c",
+              "text": "$$p_0 = 1 - \\frac{6}{8} = \\frac{1}{4}$$",
+              "isCorrect": false,
+              "trapNote": "$1 - \\rho$ only applies when $\\mu_1 = \\mu$ too ($M/M/1$)."
+            }
+          ],
+          "explanation": "Unnormalized weights: $\\pi_0=1$, $\\pi_1=\\frac{6}{4}=1.5$, $\\sum_{k=2}^\\infty \\pi_k = \\frac{1.5(0.75)}{1-0.75} = 4.5$. Total sum $= 1 + 1.5 + 4.5 = 7 \\implies p_0 = 1/7$.",
+          "grandIdea": "Quiz cleanup: separate $k=1$ (where $\\mu_1=4$) from the geometric tail $k \\ge 2$ (where $\\mu_k=8$).",
+          "tags": [
+            "mm2",
+            "example"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "concept_mcq",
+          "prompt": "In an $M/M/2/3$ queue (2 identical servers of rate $\\mu$, max capacity 3 customers, $\\lambda = \\mu$), what are the steady-state probabilities $(p_0, p_1, p_2, p_3)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$(4/11,\\; 4/11,\\; 2/11,\\; 1/11)$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$(1/4,\\; 1/4,\\; 1/4,\\; 1/4)$",
+              "isCorrect": false,
+              "trapNote": "When 2+ customers are present, BOTH servers work, so $\\mu_2 = \\mu_3 = 2\\mu$."
+            },
+            {
+              "id": "c",
+              "text": "$(1/2,\\; 1/4,\\; 1/8,\\; 1/16)$",
+              "isCorrect": false,
+              "trapNote": "At $k=1$, only 1 server is active ($\\mu_1=\\mu$), so $p_1 = p_0$, not $p_0/2$."
+            }
+          ],
+          "explanation": "$p_1 = \\frac{\\lambda}{\\mu} p_0 = p_0$, $p_2 = \\frac{\\lambda}{2\\mu} p_1 = \\frac{1}{2}p_0$, $p_3 = \\frac{\\lambda}{2\\mu} p_2 = \\frac{1}{4}p_0$. Sum $= \\frac{11}{4}p_0 = 1$.",
+          "grandIdea": "In $M/M/c/K$, death rate scales as $\\mu_k = \\min(k, c)\\mu$.",
+          "tags": [
+            "mm2-3",
+            "state-dependent"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "strategy_mcq",
+          "prompt": "To check if an infinite-state birth–death chain has a valid steady-state distribution ($p_0 > 0$), what condition do you test?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Test whether $S_1 = \\sum_{k=1}^{\\infty} \\prod_{i=0}^{k-1} \\frac{\\lambda_i}{\\mu_{i+1}} < \\infty$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Check only whether $\\lambda_0 < \\mu_1$",
+              "isCorrect": false,
+              "trapNote": "Ergodicity depends on the infinite tail behavior, not just state 0."
+            },
+            {
+              "id": "c",
+              "text": "Check if $\\sum_{k=0}^\\infty \\lambda_k < \\infty$",
+              "isCorrect": false,
+              "trapNote": "Arrival rates can be constant $\\lambda$ (infinite sum) and still be ergodic if $\\lambda < \\mu$."
+            }
+          ],
+          "explanation": "$p_0 = (1 + S_1)^{-1} > 0$ if and only if the normalization series $S_1$ converges.",
+          "grandIdea": "Ergodicity of birth–death $\\iff$ normalization sum $S_1 < \\infty$.",
+          "tags": [
+            "stability",
+            "ergodicity"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "formula_mcq",
+          "prompt": "What is the differential-difference equation for $P_k(t) = P(N(t)=k)$ in a general birth–death process ($k \\ge 1$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\frac{dP_k(t)}{dt} = \\lambda_{k-1}P_{k-1}(t) + \\mu_{k+1}P_{k+1}(t) - (\\lambda_k + \\mu_k)P_k(t)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\frac{dP_k(t)}{dt} = \\lambda_k P_{k-1}(t) + \\mu_k P_{k+1}(t) - (\\lambda_{k-1} + \\mu_{k+1})P_k(t)$$",
+              "isCorrect": false,
+              "trapNote": "Rate entering from $k-1$ is $\\lambda_{k-1}$, and rate leaving $k$ is $(\\lambda_k + \\mu_k)$."
+            },
+            {
+              "id": "c",
+              "text": "$$\\frac{dP_k(t)}{dt} = \\lambda_{k-1}P_{k-1}(t) - \\mu_k P_k(t)$$",
+              "isCorrect": false,
+              "trapNote": "Missing arrivals out of $k$ ($-\\lambda_k P_k$) and deaths into $k$ ($+\\mu_{k+1} P_{k+1}$)."
+            }
+          ],
+          "explanation": "Rate of change of $P_k(t)$ = (flow in from $k-1$ and $k+1$) $-$ (flow out of $k$).",
+          "grandIdea": "Every $dP_k/dt$ equation is literally (flows IN) $-$ (flows OUT).",
+          "tags": [
+            "birth-death",
+            "kolmogorov"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "concept_mcq",
+          "prompt": "In $M/M/1$ ($\\lambda_k = \\lambda$, $\\mu_k = \\mu$), why does $S_1 = \\sum_{k=1}^\\infty (\\lambda/\\mu)^k$ converge if and only if $\\rho = \\lambda/\\mu < 1$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It is a geometric series with ratio $\\rho$, which converges iff $|\\rho| < 1$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because at $\\rho = 1$, $p_0 = 1$",
+              "isCorrect": false,
+              "trapNote": "At $\\rho = 1$, $S_1 = \\infty$ so $p_0 = 0$ (null recurrent)."
+            },
+            {
+              "id": "c",
+              "text": "Because $\\rho > 1$ makes $p_k$ negative",
+              "isCorrect": false,
+              "trapNote": "Weights stay positive, they just diverge to $\\infty$."
+            }
+          ],
+          "explanation": "At $\\rho = 1$, the chain is null recurrent ($p_k = 0$ for all $k$); for $\\rho > 1$, it is transient.",
+          "grandIdea": "$\\rho < 1$: positive recurrent; $\\rho = 1$: null recurrent; $\\rho > 1$: transient.",
+          "tags": [
+            "mm1",
+            "stability"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "short_recall",
+          "prompt": "Write the boundary differential equation $\\frac{dP_0(t)}{dt}$ at state $k=0$ for a birth–death process.",
+          "answerText": "$$\\frac{dP_0(t)}{dt} = \\mu_1 P_1(t) - \\lambda_0 P_0(t)$$",
+          "explanation": "At $k=0$ there is no state $-1$ and $\\mu_0 = 0$, so flow in is only $\\mu_1 P_1(t)$ and flow out is only $\\lambda_0 P_0(t)$.",
+          "grandIdea": "Boundary $k=0$ drops the $k-1$ and $\\mu_0$ terms.",
+          "tags": [
+            "birth-death",
+            "boundary"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "short_recall",
+          "prompt": "What does 'regularity' ($S_2 = \\infty$) mean physically for a birth–death process?",
+          "answerText": "Regularity means the process cannot take infinitely many jumps (explode to $\\infty$) in a finite amount of time.",
+          "explanation": "For example, a pure birth process with $\\lambda_k = (k+1)^2$ explodes in finite time because $\\sum 1/\\lambda_k < \\infty$, so it is NOT regular.",
+          "grandIdea": "Regular = non-explosive in finite time.",
+          "tags": [
+            "regularity",
+            "birth-death"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "grand_idea_recall",
+          "prompt": "Why does Kleinrock draw a vertical dashed cut between state $k$ and state $k+1$ when solving birth–death equilibrium?",
+          "answerText": "Any steady-state sample path crossing from $\\{0,\\dots,k\\}$ to $\\{k+1,\\dots\\}$ must cross back from $k+1$ to $k$ before crossing forward again, so long-run up-crossings equal down-crossings: $\\lambda_k p_k = \\mu_{k+1} p_{k+1}$.",
+          "explanation": "Conservation of crossings across any cut turns a coupled matrix problem into a 1-step recursion.",
+          "grandIdea": "Up-crossings = Down-crossings across every cut in a 1D chain.",
+          "tags": [
+            "cut-balance",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_birth_death:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_birth_death",
+          "type": "short_recall",
+          "prompt": "In an $M/M/c$ queue with $c$ servers each of rate $\\mu$, what are the birth rates $\\lambda_k$ and death rates $\\mu_k$?",
+          "answerText": "$\\lambda_k = \\lambda$ for all $k \\ge 0$; $\\mu_k = k\\mu$ for $1 \\le k \\le c$, and $\\mu_k = c\\mu$ for $k > c$.",
+          "explanation": "Up to $c$ customers, every customer gets a server; beyond $c$, all $c$ servers are busy.",
+          "grandIdea": "$\\mu_k = \\min(k, c)\\mu$.",
+          "tags": [
+            "mmc",
+            "birth-death"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_5_pure_poisson",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.5b–2.6a: Pure Birth, Pure Death & Poisson Ops",
+      "summary": "Poisson vs Yule pure birth, constant vs linear pure death, Erlang counting-waiting duality, and merging/splitting.",
+      "order": 7,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "formula_tf",
+          "prompt": "True or False: In a Yule pure-birth process ($\\lambda_k = k\\lambda, \\mu_k = 0$) starting at $N(0)=1$, is $P_k(t) = \\frac{(\\lambda t)^{k-1}}{(k-1)!} e^{-\\lambda t}$?",
+          "formula": "$$P_k(t) = \\frac{(\\lambda t)^{k-1}}{(k-1)!} e^{-\\lambda t} \\quad \\text{for } \\lambda_k = k\\lambda$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Yule ($\\lambda_k = k\\lambda$) gives Shifted Geometric, NOT Poisson."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! That looks like a Poisson PMF. When birth rate scales with $k$ ($\\lambda_k = k\\lambda$), $P_k(t)$ is a SHIFTED GEOMETRIC PMF: $P_k(t) = e^{-\\lambda t}(1 - e^{-\\lambda t})^{k-1}$ ($k \\ge 1$), with exponential mean $\\mathbb{E}[N(t)] = e^{\\lambda t}$!",
+          "grandIdea": "Quiz cleanup: Constant $\\lambda_k = \\lambda \\implies$ Poisson; Linear $\\lambda_k = k\\lambda \\implies$ Shifted Geometric!",
+          "tags": [
+            "yule",
+            "pure-birth",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "formula_tf",
+          "prompt": "True or False: If a Poisson stream of rate $\\lambda$ is randomly split by independent coin flips with probability $p$ (branch 1) and $1-p$ (branch 2), are the two resulting streams independent Poisson processes?",
+          "formula": "$$N_1(t) \\sim \\text{Poisson}(p\\lambda t) \\;\\perp\\; N_2(t) \\sim \\text{Poisson}((1-p)\\lambda t)$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false
+            }
+          ],
+          "explanation": "True! Random Bernoulli splitting of a Poisson process produces two mutually INDEPENDENT Poisson processes of rates $p\\lambda$ and $(1-p)\\lambda$ (only Poisson has this independence property!).",
+          "grandIdea": "Superposition adds rates; Bernoulli splitting scales rates AND preserves independence.",
+          "tags": [
+            "poisson",
+            "splitting"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "formula_mcq",
+          "prompt": "In a linear pure-death process ($\\lambda_k = 0, \\mu_k = k\\mu$, e.g. $N_0$ independent parallel servers finishing jobs), what is $P_k(t)$ ($0 \\le k \\le N_0$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\binom{N_0}{k} e^{-k\\mu t} (1 - e^{-\\mu t})^{N_0 - k}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\frac{(\\mu t)^{N_0 - k}}{(N_0 - k)!} e^{-\\mu t}$$",
+              "isCorrect": false,
+              "trapNote": "That is the Truncated Poisson for CONSTANT death rate $\\mu_k = \\mu$, not $\\mu_k = k\\mu$."
+            },
+            {
+              "id": "c",
+              "text": "$$e^{-k\\mu t}(1 - e^{-\\mu t})^{N_0 - k}$$",
+              "isCorrect": false,
+              "trapNote": "Missing binomial coefficient $\\binom{N_0}{k}$! You must count WHICH $k$ of the $N_0$ servers remain active."
+            }
+          ],
+          "explanation": "Each of the $N_0$ jobs independently stays active at time $t$ with probability $e^{-\\mu t}$, so the surviving count is $\\text{Binomial}(N_0, e^{-\\mu t})$.",
+          "grandIdea": "Quiz cleanup: Linear pure death ($\\mu_k = k\\mu$) = Binomial survival of $N_0$ independent timers.",
+          "tags": [
+            "pure-death",
+            "binomial"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "strategy_mcq",
+          "prompt": "Arrivals follow a Poisson process at rate $\\lambda = 4/\\text{min}$. What is $P(S_3 > 0.5)$ (the 3rd arrival takes more than $0.5$ min)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use Erlang counting–waiting duality: $S_3 > 0.5 \\iff N(0.5) \\le 2$, giving $e^{-2}(1 + 2 + 2) = 5e^{-2}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Compute $1 - 5e^{-2}$",
+              "isCorrect": false,
+              "trapNote": "$1 - 5e^{-2}$ is $P(S_3 \\le 0.5)$ (at least 3 arrivals by $t=0.5$)."
+            },
+            {
+              "id": "c",
+              "text": "Use $e^{-4(0.5)} = e^{-2}$",
+              "isCorrect": false,
+              "trapNote": "$e^{-2}$ is only $P(N(0.5) = 0)$, i.e. $S_1 > 0.5$."
+            }
+          ],
+          "explanation": "With $\\lambda t = 4(0.5) = 2$, $P(N(0.5) \\le 2) = e^{-2}(1 + 2 + 2^2/2!) = 5e^{-2}$.",
+          "grandIdea": "Quiz cleanup: $S_k > t \\iff N(t) < k$ (at most $k-1$ arrivals by time $t$).",
+          "tags": [
+            "erlang",
+            "duality",
+            "poisson"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "concept_mcq",
+          "prompt": "For a constant pure-death process ($\\lambda_k = 0, \\mu_k = \\mu$ for $k \\ge 1$) starting with $N_0$ customers, what is the distribution of the emptying time $S_{N_0}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$N_0$-stage Erlang ($E_{N_0}$) with mean $N_0 / \\mu$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Exponential($N_0\\mu$) with mean $1/(N_0\\mu)$",
+              "isCorrect": false,
+              "trapNote": "Since only 1 server works at rate $\\mu$, jobs finish sequentially, not at rate $N_0\\mu$."
+            },
+            {
+              "id": "c",
+              "text": "Binomial($N_0, e^{-\\mu t}$)",
+              "isCorrect": false,
+              "trapNote": "Binomial is for linear death $\\mu_k = k\\mu$."
+            }
+          ],
+          "explanation": "The $N_0$ customers are served one after another with i.i.d. $\\text{Exp}(\\mu)$ times, whose sum is $E_{N_0}$.",
+          "grandIdea": "Constant death rate $\\mu_k = \\mu$ $\\implies$ sequential $\\text{Exp}(\\mu)$ completions $\\implies$ Erlang-$N_0$.",
+          "tags": [
+            "pure-death",
+            "erlang"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "concept_mcq",
+          "prompt": "In a $k$-stage Erlang distribution $E_k$ with total mean $\\bar{X} = 1/\\mu$ (each stage has rate $k\\mu$), what is its squared coefficient of variation $C_X^2 = \\text{Var}(X) / \\bar{X}^2$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$C_X^2 = \\frac{1}{k}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$C_X^2 = k$$",
+              "isCorrect": false,
+              "trapNote": "More stages REDUCE relative variability, approaching deterministic ($C_X^2 \\to 0$) as $k \\to \\infty$."
+            },
+            {
+              "id": "c",
+              "text": "$$C_X^2 = 1$$",
+              "isCorrect": false,
+              "trapNote": "$C_X^2 = 1$ only for $k=1$ (Exponential)."
+            }
+          ],
+          "explanation": "Summing $k$ i.i.d. $\\text{Exp}(k\\mu)$ stages gives mean $1/\\mu$ and variance $k \\cdot (k\\mu)^{-2} = (k\\mu^2)^{-1}$, so $C_X^2 = 1/k$.",
+          "grandIdea": "Erlang-$k$ interpolates smoothly from Exponential ($k=1, C_X^2=1$) to Deterministic ($k \\to \\infty, C_X^2 \\to 0$).",
+          "tags": [
+            "erlang",
+            "cx2"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "formula_mcq",
+          "prompt": "Given $N(t) = k$ arrivals of a Poisson process in $[0, t]$, how are the $k$ unordered arrival instants distributed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "As $k$ independent $\\text{Uniform}(0, t)$ random variables",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Equally spaced at $t/(k+1)$",
+              "isCorrect": false,
+              "trapNote": "Poisson arrivals are random, not deterministic."
+            },
+            {
+              "id": "c",
+              "text": "Exponentially clustered near $t=0$",
+              "isCorrect": false,
+              "trapNote": "By stationary increments, no subinterval of $[0,t]$ is favored."
+            }
+          ],
+          "explanation": "Conditioning on $N(t) = k$, the arrival times have the same joint distribution as the order statistics of $k$ i.i.d. $\\text{Uniform}(0, t)$ points.",
+          "grandIdea": "Poisson conditional uniformity: knowing $N(t)=k$ scatters the $k$ arrivals uniformly over $[0,t]$.",
+          "tags": [
+            "poisson",
+            "uniformity"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "concept_mcq",
+          "prompt": "Two independent Poisson streams with rates $\\lambda_1$ and $\\lambda_2$ merge into one queue. What is the combined arrival process?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A Poisson process with rate $\\lambda_1 + \\lambda_2$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "A 2-stage Erlang process",
+              "isCorrect": false,
+              "trapNote": "Superposition adds rates in parallel; Erlang sums times in series."
+            },
+            {
+              "id": "c",
+              "text": "Non-Poisson unless $\\lambda_1 = \\lambda_2$",
+              "isCorrect": false,
+              "trapNote": "Superposition of independent Poissons is ALWAYS Poisson for any rates."
+            }
+          ],
+          "explanation": "Independent increments + rate addition give $N(t) = N_1(t) + N_2(t) \\sim \\text{Poisson}((\\lambda_1 + \\lambda_2)t)$.",
+          "grandIdea": "Merging independent Poissons = Poisson with summed rate.",
+          "tags": [
+            "poisson",
+            "superposition"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "short_recall",
+          "prompt": "Write the pure-birth differential equation for a Poisson process ($\\lambda_k = \\lambda, \\mu_k = 0$) and its solution $P_k(t)$ starting from $N(0)=0$.",
+          "answerText": "$$\\frac{dP_k(t)}{dt} = \\lambda P_{k-1}(t) - \\lambda P_k(t) \\; (k \\ge 1), \\qquad P_k(t) = \\frac{(\\lambda t)^k}{k!} e^{-\\lambda t}$$",
+          "explanation": "With $\\frac{dP_0}{dt} = -\\lambda P_0 \\implies P_0(t) = e^{-\\lambda t}$, induction on $k$ yields the Poisson PMF.",
+          "grandIdea": "Constant pure birth = Poisson counting process.",
+          "tags": [
+            "poisson",
+            "pure-birth"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "short_recall",
+          "prompt": "In a linear pure-death process ($\\mu_k = k\\mu$) with $N_0 = 4$ active jobs at $t=0$, what is the probability $P_0(t)$ that ALL 4 jobs have finished by time $t$?",
+          "answerText": "$$P_0(t) = (1 - e^{-\\mu t})^4$$",
+          "explanation": "Each job independently finishes by time $t$ with probability $1 - e^{-\\mu t}$, and all 4 must finish.",
+          "grandIdea": "$P_0(t) = (1 - e^{-\\mu t})^{N_0}$ for $N_0$ parallel independent exponential jobs.",
+          "tags": [
+            "pure-death",
+            "example"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "grand_idea_recall",
+          "prompt": "Contrast all four pure birth/death canonical cases in Kleinrock Section 2.5 at a glance.",
+          "answerText": "1. $\\lambda_k=\\lambda$: Poisson. 2. $\\lambda_k=k\\lambda$: Yule (Shifted Geometric). 3. $\\mu_k=\\mu$: Constant Death (Truncated Poisson). 4. $\\mu_k=k\\mu$: Linear Death (Binomial decay).",
+          "explanation": "Constant rates correspond to a single server/source (Poisson / Truncated Poisson); linear $k$-proportional rates correspond to $k$ independent parallel actors (Yule / Binomial).",
+          "grandIdea": "Constant rate = 1 actor; Linear $k$-rate = $k$ parallel independent actors.",
+          "tags": [
+            "birth-death",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_5_pure_poisson:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_5_pure_poisson",
+          "type": "short_recall",
+          "prompt": "If $X \\sim \\text{Poisson}(\\lambda t)$ and each arrival is kept with probability $p$, why is the kept stream ALSO Poisson($p\\lambda t$)?",
+          "answerText": "By PGF composition $P_S(z) = P_N(P_B(z)) = e^{-\\lambda t(1 - (1 - p + pz))} = e^{-p\\lambda t(1-z)}$, which is the exact PGF of $\\text{Poisson}(p\\lambda t)$.",
+          "explanation": "PGF composition proves Poisson thinning in one line!",
+          "grandIdea": "Thinning a Poisson by $p$ = replacing $\\lambda$ with $p\\lambda$.",
+          "tags": [
+            "poisson",
+            "splitting",
+            "z-transform"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_6_random_incidence",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.6b: Random Incidence, Inspector Paradox & PASTA",
+      "summary": "Length-biased sampling, residual life PDF & Laplace transform, 1 <-> 1/s Fourier vs Laplace trap, and PASTA.",
+      "order": 8,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "formula_tf",
+          "prompt": "True or False: In one-sided Laplace transforms ($F^*_X(s) = \\int_0^\\infty e^{-sx} f_X(x)\\,dx$), does the constant $1$ (for $x \\ge 0$) transform to $\\delta(s)$?",
+          "formula": "$$\\mathcal{L}\\{1\\} = \\delta(s) \\quad (\\text{one-sided Laplace})$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Classic trap from the notes: one-sided Laplace of constant $1$ ($x \\ge 0$) is $1/s$, NOT $\\delta(s)$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! $\\mathcal{L}\\{u(x)\\} = \\frac{1}{s}$ (while $\\mathcal{L}\\{\\delta(x)\\} = 1$). The $1 \\leftrightarrow 2\\pi\\delta(\\omega)$ duality belongs to the TWO-SIDED Fourier transform, not the one-sided Laplace transform!",
+          "grandIdea": "Never mix Fourier duality ($1 \\leftrightarrow 2\\pi\\delta(\\omega)$) into one-sided Laplace ($1 \\leftrightarrow 1/s$, $\\delta(x) \\leftrightarrow 1$)!",
+          "tags": [
+            "laplace",
+            "fourier",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "formula_tf",
+          "prompt": "True or False: When you inspect a renewal process at a random instant, is the expected total length $\\mathbb{E}[L]$ of the interval you land in ALWAYS $\\ge \\bar{X}$?",
+          "formula": "$$\\mathbb{E}[L] = \\bar{X}(1 + C_X^2) \\ge \\bar{X}$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": false
+            }
+          ],
+          "explanation": "True! Because longer intervals occupy more time on the timeline, random incidence samples intervals proportional to their length $y$ (length-biased sampling), inflating $\\mathbb{E}[L]$ whenever $C_X^2 > 0$.",
+          "grandIdea": "Inspector Paradox: landing at a random time biases you toward longer-than-average intervals.",
+          "tags": [
+            "inspector-paradox",
+            "random-incidence"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "formula_mcq",
+          "prompt": "What is Kleinrock's residual life PDF $\\hat{f}_X(x)$ ($x \\ge 0$) and its Laplace transform $\\hat{F}^*_X(s)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\hat{f}_X(x) = \\frac{1 - F_X(x)}{\\bar{X}}, \\qquad \\hat{F}^*_X(s) = \\frac{1 - F^*_X(s)}{s\\bar{X}}$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\hat{f}_X(x) = \\frac{F_X(x)}{\\bar{X}}, \\qquad \\hat{F}^*_X(s) = \\frac{F^*_X(s)}{s\\bar{X}}$$",
+              "isCorrect": false,
+              "trapNote": "Numerator is the tail $1 - F_X(x)$, not $F_X(x)$ (as $x\\to\\infty$, $\\hat{f}_X(x) \\to 0$)."
+            },
+            {
+              "id": "c",
+              "text": "$$\\hat{f}_X(x) = \\frac{1 - F_X(x)}{\\bar{X}}, \\qquad \\hat{F}^*_X(s) = \\frac{1 - F^*_X(s)}{\\bar{X}}$$",
+              "isCorrect": false,
+              "trapNote": "Missing $1/s$ from integrating / transforming the constant $1$ via $\\mathcal{L}\\{1\\} = 1/s$."
+            }
+          ],
+          "explanation": "Using $\\mathcal{L}\\{1\\} = 1/s$ and $\\mathcal{L}\\{F_X(x)\\} = F^*_X(s)/s$ (integration property) immediately gives $\\hat{F}^*_X(s) = \\frac{1 - F^*_X(s)}{s\\bar{X}}$ with zero integration by parts!",
+          "grandIdea": "Table trick: $\\mathcal{L}\\{1 - F_X(x)\\} = \\frac{1}{s} - \\frac{F^*_X(s)}{s}$ in one line.",
+          "tags": [
+            "residual-life",
+            "laplace"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "formula_mcq",
+          "prompt": "What is the mean residual life $\\mathbb{E}[\\hat{X}]$ in terms of $\\bar{X}$ and squared coefficient of variation $C_X^2 = \\text{Var}(X)/\\bar{X}^2$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\mathbb{E}[\\hat{X}] = \\frac{\\overline{X^2}}{2\\bar{X}} = \\frac{\\bar{X}}{2}(1 + C_X^2)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\mathbb{E}[\\hat{X}] = \\bar{X}(1 + C_X^2)$$",
+              "isCorrect": false,
+              "trapNote": "Factor of 2 trap! $\\bar{X}(1 + C_X^2)$ is the TOTAL selected interval $\\mathbb{E}[L] = \\mathbb{E}[A + \\hat{X}]$; half is $\\mathbb{E}[\\hat{X}]$."
+            },
+            {
+              "id": "c",
+              "text": "$$\\mathbb{E}[\\hat{X}] = \\frac{\\bar{X}}{2}(1 - C_X^2)$$",
+              "isCorrect": false,
+              "trapNote": "Higher variability $C_X^2$ INCREASES residual wait, never decreases it."
+            }
+          ],
+          "explanation": "Because the random point lands uniformly within the length-biased interval $L$, $\\mathbb{E}[\\hat{X}] = \\mathbb{E}[A] = \\frac{1}{2}\\mathbb{E}[L] = \\frac{\\bar{X}}{2}(1+C_X^2)$.",
+          "grandIdea": "Remember $L = A + \\hat{X}$: by symmetry, mean residual life is HALF of mean length-biased interval.",
+          "tags": [
+            "residual-life",
+            "cx2"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "concept_mcq",
+          "prompt": "For a Deterministic bus schedule ($C_X^2 = 0$, every bus every $10$ min), what is your expected wait $\\mathbb{E}[\\hat{X}]$ if you arrive at a random time?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$5$ min ($= \\bar{X}/2$), which is HALF of $\\bar{X}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$10$ min ($= \\bar{X}$)",
+              "isCorrect": false,
+              "trapNote": "$\\mathbb{E}[\\hat{X}] = \\bar{X}$ only when $C_X^2 = 1$ (Exponential)."
+            },
+            {
+              "id": "c",
+              "text": "$0$ min",
+              "isCorrect": false,
+              "trapNote": "Zero wait would only happen if you knew the schedule and didn't arrive randomly."
+            }
+          ],
+          "explanation": "Plugging $C_X^2 = 0$ into $\\frac{\\bar{X}}{2}(1 + C_X^2)$ gives $\\bar{X}/2 = 5$ min.",
+          "grandIdea": "$C_X^2=0$ (Deterministic): $\\bar{X}/2$; $C_X^2=1$ (Exponential): $\\bar{X}$; $C_X^2 > 1$: $> \\bar{X}$!",
+          "tags": [
+            "inspector-paradox",
+            "deterministic"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "concept_mcq",
+          "prompt": "Why does PASTA (Poisson Arrivals See Time Averages) hold for $M/G/1$, yet FAIL for $D/M/1$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Poisson arrivals have independent increments (memoryless arrivals), so arrival instants are statistically identical to random time inspections; deterministic arrivals are periodic and correlated with system phase",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because $M/G/1$ requires exponential service times",
+              "isCorrect": false,
+              "trapNote": "PASTA holds for ANY service distribution $G$ as long as arrivals are Poisson."
+            },
+            {
+              "id": "c",
+              "text": "Because $D/M/1$ is unstable",
+              "isCorrect": false,
+              "trapNote": "Even a stable $D/M/1$ violates PASTA (arrivals always see an emptier queue than time average)."
+            }
+          ],
+          "explanation": "PASTA depends ONLY on the arrival process being Poisson (lack of anticipation), not on the service distribution.",
+          "grandIdea": "PASTA = Poisson Arrivals See Time Averages (works for $M/G/1$, fails for $D/M/1$).",
+          "tags": [
+            "pasta",
+            "poisson"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "formula_mcq",
+          "prompt": "In length-biased sampling, why is the PDF of the inspected interval length $L$ given by $f_L(y) = \\frac{y f_X(y)}{\\bar{X}}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The chance of landing in an interval of length $y$ is proportional both to how common $y$ is ($f_X(y)$) and to its width $y$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because $L$ is the square of $X$",
+              "isCorrect": false,
+              "trapNote": "The factor $y$ comes from interval width weighting, not squaring $X$."
+            },
+            {
+              "id": "c",
+              "text": "Because $\\bar{X}$ is the median of $X$",
+              "isCorrect": false,
+              "trapNote": "$\\bar{X}$ is the normalization constant $\\int_0^\\infty y f_X(y)\\,dy$."
+            }
+          ],
+          "explanation": "Out of total time $T$, intervals of length $y$ occupy $N \\cdot f_X(y)dy \\cdot y$ time, so dividing by $N\\bar{X}$ gives $\\frac{y f_X(y)}{\\bar{X}}$.",
+          "grandIdea": "Two effects combine: frequency $f_X(y)$ AND time-width $y$.",
+          "tags": [
+            "length-biased",
+            "random-incidence"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "strategy_mcq",
+          "prompt": "Which distribution is the UNIQUE non-negative distribution whose residual life $\\hat{f}_X(x)$ is identical to its original PDF $f_X(x)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Exponential($\\lambda$)",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Uniform($0, b$)",
+              "isCorrect": false,
+              "trapNote": "For Uniform, $C_X^2 = 1/3 < 1$, so $\\hat{f}_X(x)$ is linear, not uniform."
+            },
+            {
+              "id": "c",
+              "text": "Erlang-2 ($E_2$)",
+              "isCorrect": false,
+              "trapNote": "For $E_2$, $C_X^2 = 0.5 < 1$."
+            }
+          ],
+          "explanation": "Setting $\\frac{1 - F_X(x)}{\\bar{X}} = f_X(x) = F'_X(x)$ gives the ODE $F'_X(x) + \\frac{1}{\\bar{X}}F_X(x) = \\frac{1}{\\bar{X}}$, whose unique solution is $1 - e^{-x/\\bar{X}}$.",
+          "grandIdea": "Random incidence invariance $\\iff$ Exponential ($C_X^2 = 1$).",
+          "tags": [
+            "exponential",
+            "uniqueness"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "short_recall",
+          "prompt": "Why does the two-sided Fourier duality $1 \\leftrightarrow 2\\pi\\delta(\\omega)$ fail for the one-sided Laplace transform?",
+          "answerText": "Because one-sided Laplace integrates only over $[0, \\infty)$ with a decaying factor $e^{-sx}$ ($\\text{Re}(s) > 0$), so $\\int_0^\\infty 1 \\cdot e^{-sx}\\,dx = 1/s$ converges cleanly without needing a Dirac delta.",
+          "explanation": "In two-sided Fourier ($\\int_{-\\infty}^\\infty e^{-j\\omega t}\\,dt$), there is no damping factor $e^{-\\sigma t}$ to make the integral converge.",
+          "grandIdea": "One-sided Laplace has $e^{-sx}$ damping on $[0,\\infty)$, giving $1 \\leftrightarrow 1/s$.",
+          "tags": [
+            "laplace",
+            "fourier"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "short_recall",
+          "prompt": "Why is the conditional PDF $f_{\\hat{X}\\mid L}(x \\mid y) = \\frac{1}{y}$ non-zero ONLY for $0 \\le x \\le y$?",
+          "answerText": "Because $L = A + \\hat{X}$: the remaining life $\\hat{X}$ inside an interval of total length $y$ cannot exceed $y$ and is uniformly distributed on $[0, y]$.",
+          "explanation": "Integrating $f_{\\hat{X}, L}(x, y) = \\frac{1}{y} \\cdot \\frac{y f_X(y)}{\\bar{X}} = \\frac{f_X(y)}{\\bar{X}}$ over $y \\ge x$ yields $\\hat{f}_X(x) = \\frac{1 - F_X(x)}{\\bar{X}}$.",
+          "grandIdea": "Inside a chosen interval of length $y$, you land uniformly on $[0, y]$.",
+          "tags": [
+            "residual-life",
+            "derivation"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "grand_idea_recall",
+          "prompt": "Explain the Inspector Paradox intuitively: why can your average bus wait EXCEED the scheduled mean headway $\\bar{X}$?",
+          "answerText": "If buses alternate between $2$-min gaps and $18$-min gaps (mean headway $\\bar{X}=10$ min), $90\\%$ of the clock time is spent inside the $18$-min gaps! A random arrival almost always lands in a long gap, giving $\\mathbb{E}[\\hat{X}] > \\bar{X}$.",
+          "explanation": "Time-sampling weights intervals by their duration, magnifying variance $C_X^2$.",
+          "grandIdea": "Long gaps hog the timeline, so random arrivals disproportionately land in them.",
+          "tags": [
+            "inspector-paradox",
+            "macro"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_6_random_incidence:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_6_random_incidence",
+          "type": "short_recall",
+          "prompt": "How do you extract $\\mathbb{E}[\\hat{X}]$ from the Laplace transform $\\hat{F}^*_X(s) = \\frac{1 - F^*_X(s)}{s\\bar{X}}$?",
+          "answerText": "Use Kleinrock's moment rule $\\mathbb{E}[\\hat{X}] = -\\left.\\frac{d}{ds}\\hat{F}^*_X(s)\\right|_{s=0}$ (via L'Hôpital or Taylor expanding $F^*_X(s) = 1 - s\\bar{X} + \\frac{s^2}{2}\\overline{X^2} - \\dots$), yielding $\\frac{\\overline{X^2}}{2\\bar{X}}$.",
+          "explanation": "Expanding $F^*_X(s)$ to order $s^2$ avoids messy quotient-rule L'Hôpital limits.",
+          "grandIdea": "Taylor-expand $F^*_X(s)$ around $s=0$ to read off moments of $\\hat{X}$ cleanly.",
+          "tags": [
+            "laplace",
+            "moments"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_c1_1_flow",
+      "courseId": "queueing_theory",
+      "title": "Ch. 1.1: Systems of Flow & Sample-Path Staircases",
+      "summary": "Queue vs system variables, alpha(t) vs delta(t) staircases, unfinished work U(t), and sample-path area identity.",
+      "order": 9,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "formula_tf",
+          "prompt": "True or False: In Kleinrock's staircase diagram ($\\alpha(t)$ vs $\\delta(t)$), does the horizontal strip width at height $n$ ALWAYS equal the $n$-th customer's system time $s_n$ regardless of service discipline?",
+          "formula": "$$\\text{Horizontal strip width at height } n = s_n \\quad (\\text{for ANY discipline})$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Overtaking (LCFS/SIRO) scrambles individual horizontal strips, though total enclosed area stays $\\sum s_n$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! Horizontal width equals $s_n$ ONLY under First-Come, First-Served (FCFS), where customers do not overtake each other. However, the TOTAL enclosed AREA $\\int_0^{t_0} N(t)\\,dt = \\sum_{n=1}^{\\alpha(t_0)} s_n$ holds for ANY discipline!",
+          "grandIdea": "FCFS is required for each horizontal strip to match $s_n$, NOT for the total area identity!",
+          "tags": [
+            "staircase",
+            "fcfs",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "formula_tf",
+          "prompt": "True or False: Is the 'Queue' (waiting room) defined to include customers currently in service?",
+          "formula": "$$N(t) = N_q(t) \\quad \\text{and} \\quad s_n = w_n$$",
+          "options": [
+            {
+              "id": "true",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Never confuse queue wait $w_n$ with total system time $s_n = w_n + x_n$."
+            },
+            {
+              "id": "false",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "False! Kleinrock strictly distinguishes the Queue (waiting room only: $N_q(t), w_n$) from the System (waiting room + service facility: $N(t) = N_q(t) + N_s(t)$, $s_n = w_n + x_n$).",
+          "grandIdea": "Queue = waiting only; System = waiting + in service.",
+          "tags": [
+            "terminology",
+            "kleinrock",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "formula_mcq",
+          "prompt": "Which equation relates Kleinrock's time-indexed cumulative arrival staircase $\\alpha(t)$ and departure staircase $\\delta(t)$ to system occupancy $N(t)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$N(t) = \\alpha(t) - \\delta(t) = N_q(t) + N_s(t)$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$N(t) = \\delta(t) - \\alpha(t)$$",
+              "isCorrect": false,
+              "trapNote": "Since customers cannot depart before arriving, $\\alpha(t) \\ge \\delta(t)$ always."
+            },
+            {
+              "id": "c",
+              "text": "$$N(t) = \\alpha(t) + \\delta(t)$$",
+              "isCorrect": false,
+              "trapNote": "Departures leave the system, so they subtract from arrivals."
+            }
+          ],
+          "explanation": "Assuming $N(0)=0$, total arrivals minus total departures up to time $t$ equals the number currently inside.",
+          "grandIdea": "Vertical gap between $\\alpha(t)$ and $\\delta(t)$ = exact occupancy $N(t)$.",
+          "tags": [
+            "staircase",
+            "flow"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "concept_mcq",
+          "prompt": "How does the Unfinished Work (virtual waiting time) $U(t)$ evolve over time in a single-server work-conserving queue?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Jumps up by $+x_n$ at each arrival $\\tau_n$, and decreases linearly with slope $-1$ whenever $U(t) > 0$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Jumps up by $+1$ at each arrival and drops by $-1$ at departure",
+              "isCorrect": false,
+              "trapNote": "That describes integer occupancy $N(t)$, not remaining work $U(t)$."
+            },
+            {
+              "id": "c",
+              "text": "Increases linearly with slope $+1$ while idle",
+              "isCorrect": false,
+              "trapNote": "$U(t)$ stays flat at $0$ when the server is idle."
+            }
+          ],
+          "explanation": "Work arrives in discrete lumps $x_n$ and drains at 1 second of work per second of elapsed time while busy.",
+          "grandIdea": "$U(t)$ is a sawtooth: vertical jumps $+x_n$, linear drains of slope $-1$.",
+          "tags": [
+            "unfinished-work",
+            "flow"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "formula_mcq",
+          "prompt": "On an interval $[0, t_0]$ that starts and ends empty ($N(0)=N(t_0)=0$), what is Kleinrock's sample-path area identity?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$$\\int_{0}^{t_0} N(t)\\,dt = \\sum_{n=1}^{\\alpha(t_0)} s_n$$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$$\\int_{0}^{t_0} N(t)\\,dt = \\sum_{n=1}^{\\alpha(t_0)} x_n$$",
+              "isCorrect": false,
+              "trapNote": "Integrating $N(t)$ counts waiting + service ($s_n$), not just service ($x_n$)."
+            },
+            {
+              "id": "c",
+              "text": "$$\\int_{0}^{t_0} U(t)\\,dt = \\sum_{n=1}^{\\alpha(t_0)} s_n$$",
+              "isCorrect": false,
+              "trapNote": "The area between $\\alpha(t)$ and $\\delta(t)$ is $\\int N(t)\\,dt$, not $\\int U(t)\\,dt$."
+            }
+          ],
+          "explanation": "Integrating vertically sums $N(t)dt$; summing horizontally adds each customer's $1 \\times s_n$ rectangle.",
+          "grandIdea": "Dividing both sides by $t_0$ as $t_0 \\to \\infty$ proves Little's Law $\\bar{N} = \\lambda T$!",
+          "tags": [
+            "area-identity",
+            "littles-law"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "concept_mcq",
+          "prompt": "In Kleinrock's customer-indexed variables, how are interarrival time $t_n$ and arrival instant $\\tau_n$ related?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$t_n = \\tau_n - \\tau_{n-1}$ (with $\\tau_0 \\triangleq 0$)",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$t_n = \\tau_{n+1} - \\tau_n$",
+              "isCorrect": false,
+              "trapNote": "Kleinrock indexes $t_n$ as the gap preceding customer $n$."
+            },
+            {
+              "id": "c",
+              "text": "$t_n = w_n + x_n$",
+              "isCorrect": false,
+              "trapNote": "$w_n + x_n$ is system time $s_n$, not interarrival time $t_n$."
+            }
+          ],
+          "explanation": "Customer $n$ arrives at $\\tau_n$, after waiting $t_n$ since customer $n-1$.",
+          "grandIdea": "Time-axis instants: $\\tau_n$; gaps: $t_n$; service: $x_n$; wait: $w_n$; total stay: $s_n = w_n + x_n$.",
+          "tags": [
+            "notation",
+            "kleinrock"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "strategy_mcq",
+          "prompt": "Given arrival times $\\tau = (0, 2, 3, 8)$ and service times $x = (4, 3, 1, 2)$ on an FCFS single server, how do you compute $s_n$ and verify the area identity on $[0, 10]$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Track service start $\\max(\\tau_n, \\text{prev departure})$, get $s = (4, 5, 5, 2)$ summing to $16$, and match $\\int_0^{10} N(t)\\,dt = 16$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Sum $x_n = 4+3+1+2 = 10$",
+              "isCorrect": false,
+              "trapNote": "That omits queue waiting time $w_n$."
+            },
+            {
+              "id": "c",
+              "text": "Assume $w_n = 0$ for all customers",
+              "isCorrect": false,
+              "trapNote": "Customers 2 and 3 arrive while the server is busy!"
+            }
+          ],
+          "explanation": "Customer 2 waits $4-2=2$, Customer 3 waits $7-3=4$, giving $\\sum s_n = 4+5+5+2 = 16 = \\int_0^{10} N(t)\\,dt$.",
+          "grandIdea": "Sample-path table: Start$_n = \\max(\\tau_n, \\text{Dep}_{n-1})$, Dep$_n = \\text{Start}_n + x_n$.",
+          "tags": [
+            "sample-path",
+            "example"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "concept_mcq",
+          "prompt": "In that same worked example over $[0, 10]$ ($4$ customers, total customer-time $16$), what are $\\lambda$, $\\bar{N}$, and $T$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\lambda = 0.4\\text{/unit}$, $\\bar{N} = 1.6\\text{ cust}$, $T = 4\\text{ units}$ ($1.6 = 0.4 \\times 4$)",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\lambda = 2.5\\text{/unit}$, $\\bar{N} = 4\\text{ cust}$, $T = 1.6\\text{ units}$",
+              "isCorrect": false,
+              "trapNote": "Arrival rate is arrivals/time ($4/10 = 0.4$), not $10/4$."
+            },
+            {
+              "id": "c",
+              "text": "$\\bar{N} = 16$, $T = 4$",
+              "isCorrect": false,
+              "trapNote": "Must divide total customer-time $16$ by horizon $10$ to get time-average $\\bar{N}$."
+            }
+          ],
+          "explanation": "$\\lambda = \\frac{4}{10} = 0.4$, $\\bar{N} = \\frac{16}{10} = 1.6$, $T = \\frac{16}{4} = 4$, illustrating $\\bar{N} = \\lambda T$ directly on a finite sample path!",
+          "grandIdea": "Sample-path Little's Law: $\\frac{\\text{Area}}{t_0} = \\frac{\\alpha(t_0)}{t_0} \\cdot \\frac{\\text{Area}}{\\alpha(t_0)}$.",
+          "tags": [
+            "littles-law",
+            "sample-path"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "short_recall",
+          "prompt": "Write Kleinrock's steady-state average notation for mean system time, mean queue wait, mean service time, and Little's Law.",
+          "answerText": "$T = \\bar{s}$ (system time), $W = \\bar{w}$ (queue wait), $\\bar{x}$ (service time), $T = W + \\bar{x}$, and $\\bar{N} = \\lambda T$, $\\bar{N}_q = \\lambda W$.",
+          "explanation": "Note Kleinrock's notation uses $T$ for total system time and $W$ for queue wait (some other textbooks swap $W$ and $W_q$).",
+          "grandIdea": "In Kleinrock: $T$ = total system time, $W$ = queue wait only!",
+          "tags": [
+            "notation",
+            "kleinrock"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "short_recall",
+          "prompt": "Why is $\\alpha(t) \\ge \\delta(t)$ ALWAYS true for every $t \\ge 0$ when starting empty?",
+          "answerText": "Because every departure must have arrived earlier (causality), so cumulative departures can never exceed cumulative arrivals.",
+          "explanation": "Thus $N(t) = \\alpha(t) - \\delta(t) \\ge 0$ on every sample path.",
+          "grandIdea": "Causality keeps $\\alpha(t)$ above $\\delta(t)$ at all times.",
+          "tags": [
+            "staircase",
+            "causality"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "grand_idea_recall",
+          "prompt": "Why does Kleinrock open Chapter 1 with deterministic sample-path staircases BEFORE introducing probability or Markov chains?",
+          "answerText": "Because conservation laws ($N(t)=\\alpha(t)-\\delta(t)$, $\\int N(t)\\,dt = \\sum s_n$, and Little's Law $\\bar{N}=\\lambda T$) are pure geometry—they hold for EVERY realization without any Poisson or exponential assumptions.",
+          "explanation": "Separating deterministic flow geometry from stochastic assumptions shows which laws are universal.",
+          "grandIdea": "Sample-path identities are distribution-free: they hold for EVERY trace, not just Markov queues.",
+          "tags": [
+            "macro",
+            "sample-path"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_c1_1_flow:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_c1_1_flow",
+          "type": "short_recall",
+          "prompt": "What does the vertical integral $\\int_0^{t_0} N_s(t)\\,dt$ over a single-server busy-to-empty horizon equal?",
+          "answerText": "It equals the total service time $\\sum_{n=1}^{\\alpha(t_0)} x_n$ (total busy time of the server), which divided by $t_0$ gives utilization $\\rho = \\lambda \\bar{x}$.",
+          "explanation": "Applying the staircase area argument to the service facility boundary box alone yields $\\bar{N}_s = \\lambda \\bar{x} = \\rho$!",
+          "grandIdea": "Draw the boundary around ONLY the server $\\implies$ Little's Law gives $\\rho = \\lambda \\bar{x}$.",
+          "tags": [
+            "utilization",
+            "littles-law"
+          ]
         }
       ]
     }

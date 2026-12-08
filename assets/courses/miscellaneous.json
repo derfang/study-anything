@@ -11,32 +11,7 @@
       "title": "Quick Notes & Mixed Concepts",
       "summary": "Standalone formulas and mental models captured on the fly.",
       "order": 1,
-      "questions": [
-        {
-          "id": "misc:misc_inbox:q1",
-          "courseId": "misc",
-          "lessonId": "misc_inbox",
-          "type": "formula_tf",
-          "prompt": "True or False: Is the variance of an $\\text{Exp}(\\lambda)$ random variable equal to $1/\\lambda$?",
-          "formula": "$$\\text{Var}(X) = \\frac{1}{\\lambda} \\quad \\text{for } X \\sim \\text{Exp}(\\lambda)$$",
-          "options": [
-            {
-              "id": "true",
-              "text": "True",
-              "isCorrect": false,
-              "trapNote": "Classic trap: the MEAN and STD DEV are $1/\\lambda$, so the VARIANCE is $1/\\lambda^2$!"
-            },
-            {
-              "id": "false",
-              "text": "False",
-              "isCorrect": true
-            }
-          ],
-          "explanation": "For $X \\sim \\text{Exp}(\\lambda)$, $\\mathbb{E}[X] = 1/\\lambda$ and $\\text{Var}(X) = 1/\\lambda^2$ (so coefficient of variation $C_X = 1$).",
-          "grandIdea": "Always check units! Time has units $1/\\lambda$, so variance must have units $1/\\lambda^2$.",
-          "tags": ["probability", "exponential"]
-        }
-      ]
+      "questions": []
     }
   ]
 }

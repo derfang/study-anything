@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_anything/models/study_models.dart';
 
@@ -76,6 +78,26 @@ void main() {
       expect(course.totalQuestions, 2);
       expect(course.lessons.first.questions.first.courseId, 'info_theory');
       expect(course.lessons.first.questions.first.lessonId, 'l1');
+    });
+
+    test('bundled Kleinrock queueing_theory.json parses 9 lessons and 108 valid questions', () async {
+      final raw = await File('assets/courses/queueing_theory.json').readAsString();
+      final course = StudyCourse.fromJson(json.decode(raw) as Map<String, dynamic>);
+
+      expect(course.lessons.length, 9);
+      expect(course.totalQuestions, 108);
+
+      final ids = <String>{};
+      for (final q in course.allQuestions) {
+        expect(ids.add(q.id), isTrue, reason: 'Duplicate ID ${q.id}');
+        expect(q.prompt.trim().isNotEmpty, isTrue);
+        if (q.type.isAutoGraded) {
+          expect(q.options.length, greaterThanOrEqualTo(2));
+          expect(q.options.any((o) => o.isCorrect), isTrue);
+        } else {
+          expect(q.answerText?.trim().isNotEmpty, isTrue);
+        }
+      }
     });
   });
 }
