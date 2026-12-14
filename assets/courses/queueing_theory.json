@@ -1,7 +1,7 @@
 {
   "id": "queueing_theory",
   "title": "Queueing Theory (Kleinrock Vol. 1)",
-  "description": "9 deep-dive lessons from Kleinrock's Queueing Systems Vol. 1 (Ch. 1.1 & Sec. 2.1–2.6): PMFs, z-transforms, Markov chains, birth-death, Poisson/PASTA, and flow staircases.",
+  "description": "13 lessons from Kleinrock's Queueing Systems Vol. 1 (Ch. 1.1 & Sec. 2.1–2.6, including 4 deep-dive Markov Chain lessons): PMFs, z-transforms, stochastic processes, DTMC/CTMC deep dives, birth-death, Poisson/PASTA, and flow staircases.",
   "accentHex": "#06B6D4",
   "isMisc": false,
   "lessons": [
@@ -2840,6 +2840,2976 @@
           "tags": [
             "utilization",
             "littles-law"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_3_deep_a",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.3 Deep Dive A: DTMC P^n, Spectral & Doubly Stochastic",
+      "summary": "Deep dive into time-homogeneous DTMC matrix P conventions, absorbing states and geometric holding times, doubly stochastic chains (and why infinite ones are never positive recurrent), Chapman-Kolmogorov derivation, closed-form 2-state Gilbert-Elliott P^n, spectral decomposition, and Kleinrock's z-transform inversion.",
+      "order": 10,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In Kleinrock's Section 2.3 convention, $P = [p_{ij}]$ is row-stochastic with $p_{ij} = P(X_{n+1}=j \\mid X_n=i)$. Why must the unconditional state probability vector $\\pi^{(n)}$ be written on the LEFT of $P$ as $\\pi^{(n+1)} = \\pi^{(n)} P$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because $\\pi_j^{(n+1)} = \\sum_{i \\in S} \\pi_i^{(n)} p_{ij}$ is the dot product of the row vector $\\pi^{(n)}$ with the $j$-th column of $P$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because multiplying $P$ on the right by a column vector $\\pi^{(n)}$ would sum across columns weighted by $p_{ij}$, which equals $\\pi_j^{(n+1)}$ only if $P$ is symmetric.",
+              "isCorrect": false,
+              "trapNote": "True that $P\\pi$ is wrong unless $P$ is symmetric, but that explains why the right-product fails, not the direct Law of Total Probability reason why $\\pi^{(n)}P$ works."
+            },
+            {
+              "id": "c",
+              "text": "Because $\\pi^{(n)}$ is a column vector whose entries sum to $0$, matching the columns of $P$.",
+              "isCorrect": false,
+              "trapNote": "$\\pi^{(n)}$ is a probability row vector whose entries sum to $1$, not $0$."
+            },
+            {
+              "id": "d",
+              "text": "Because time-homogeneity forbids multiplying matrices from the right.",
+              "isCorrect": false,
+              "trapNote": "Time-homogeneity means $p_{ij}$ does not depend on $n$; it has nothing to do with left vs. right multiplication."
+            }
+          ],
+          "explanation": "By the Law of Total Probability, $\\pi_j^{(n+1)} = P(X_{n+1}=j) = \\sum_{i \\in S} P(X_n=i) P(X_{n+1}=j \\mid X_n=i) = \\sum_{i \\in S} \\pi_i^{(n)} p_{ij}$. In matrix algebra, summing over the first index $i$ pairs row vector $\\pi^{(n)}$ with column $j$ of $P$, which is $\\pi^{(n)}P$.",
+          "tags": [
+            "dtmc",
+            "matrix_P",
+            "state_evolution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: Every valid DTMC transition probability matrix $P = [p_{ij}]$ must satisfy both non-negativity ($p_{ij} \\ge 0$) and column normalization ($\\sum_{i \\in S} p_{ij} = 1$ for all $j \\in S$).",
+          "formula": "$$\\sum_{i \\in S} p_{ij} = 1 \\quad \\forall j \\in S$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Classic row-vs-column trap! Columns of $P$ do NOT need to sum to $1$ in general; only rows must sum to $1$."
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "A valid transition matrix $P$ is row-stochastic: $p_{ij} \\ge 0$ and every ROW sums to $1$ ($\\sum_{j \\in S} p_{ij} = 1$), because from state $i$ the chain must land in some state $j \\in S$ next. Column sums can be $<1$, $=1$, or $>1$; when every column ALSO sums to $1$, $P$ is called doubly stochastic.",
+          "tags": [
+            "stochastic_matrix",
+            "row_normalization",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_mcq",
+          "prompt": "For a non-absorbing state $i$ ($p_{ii} < 1$), let $T_i = \\min\\{n \\ge 1 : X_n \\neq i\\}$ be the holding (sojourn) time in state $i$ given $X_0=i$. What are $P(T_i = k)$, $P(T_i > k)$, and $E[T_i]$?",
+          "formula": "$$T_i = \\min\\{n \\ge 1 : X_n \\neq i\\}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$P(T_i = k) = p_{ii}^{k-1}(1 - p_{ii})$ for $k \\ge 1$, $P(T_i > k) = p_{ii}^k$, and $E[T_i] = \\frac{1}{1 - p_{ii}}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$P(T_i = k) = p_{ii}^{k}(1 - p_{ii})$ for $k \\ge 1$, $P(T_i > k) = p_{ii}^{k+1}$, and $E[T_i] = \\frac{p_{ii}}{1 - p_{ii}}$.",
+              "isCorrect": false,
+              "trapNote": "This is the 0-based Geometric distribution (counting failures before exit), whereas $T_i \\ge 1$ is 1-based because at least 1 step is spent in state $i$."
+            },
+            {
+              "id": "c",
+              "text": "$P(T_i = k) = (1 - p_{ii})^{k-1} p_{ii}$ for $k \\ge 1$, $P(T_i > k) = (1 - p_{ii})^k$, and $E[T_i] = \\frac{1}{p_{ii}}$.",
+              "isCorrect": false,
+              "trapNote": "Swaps the stay probability $p_{ii}$ with the exit probability $1 - p_{ii}$."
+            },
+            {
+              "id": "d",
+              "text": "$P(T_i = k) = p_{ii}^{k-1}(1 - p_{ii})$, $P(T_i > k) = 1 - p_{ii}^k$, and $E[T_i] = \\frac{1}{(1 - p_{ii})^2}$.",
+              "isCorrect": false,
+              "trapNote": "Confuses $P(T_i > k)$ with $P(T_i \\le k)$ and uses the variance denominator in the mean."
+            }
+          ],
+          "explanation": "To stay in state $i$ for exactly $k$ steps, the chain takes $k-1$ self-loops (each with probability $p_{ii}$) and exits on step $k$ (probability $1 - p_{ii}$). Thus $T_i$ is 1-based Geometric with exit probability $1 - p_{ii}$, giving $E[T_i] = \\frac{1}{1-p_{ii}}$ and $P(T_i > k) = p_{ii}^k$. For example, in the Gilbert-Elliott Bad state ($p_{11}=0.6$), $E[T_1]=2.5$ slots and $P(T_1>3)=0.6^3=0.216$.",
+          "tags": [
+            "holding_time",
+            "geometric_distribution",
+            "gilbert_elliott"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "If state $i$ in a DTMC is an absorbing state ($p_{ii} = 1$), what is true about its holding time $T_i$ and its outgoing transitions?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$p_{ij} = 0$ for all $j \\neq i$, and $P(T_i = \\infty) = 1$ because the chain never leaves state $i$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$P(T_i = 1) = 1$ because it returns to itself in 1 step.",
+              "isCorrect": false,
+              "trapNote": "Confuses holding time $T_i$ (first step leaving $i$) with mean recurrence time $\\bar{T}_{ii} = 1$!"
+            },
+            {
+              "id": "c",
+              "text": "$E[T_i] = 0$ because no transitions occur out of $i$.",
+              "isCorrect": false,
+              "trapNote": "The chain remains in $i$ forever, so the sojourn time is $\\infty$, not $0$."
+            },
+            {
+              "id": "d",
+              "text": "State $i$ must have column sum $\\sum_{k} p_{ki} = 1$.",
+              "isCorrect": false,
+              "trapNote": "Other states can also transition into an absorbing state $i$, making column $i$ sum to $> 1$."
+            }
+          ],
+          "explanation": "When $p_{ii} = 1$, row normalization forces $p_{ij} = 0$ for all $j \\neq i$. Thus $\\{i\\}$ is a single-state closed class, the chain never exits $i$, and $P(T_i = \\infty) = 1$ (whereas its mean recurrence time is $\\bar{T}_{ii} = 1$).",
+          "tags": [
+            "absorbing_state",
+            "holding_time"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "Beyond the mechanical check that columns sum to $1$, what does a doubly stochastic matrix $P$ signify physically and structurally?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Every state has the exact same total incoming transition weight ($\\sum_i p_{ij} = 1$), so no state acts as a probability magnet; by Birkhoff-von Neumann, $P$ is a convex combination of permutation matrices.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Every state has the exact same self-loop probability $p_{ii} = 1/N$.",
+              "isCorrect": false,
+              "trapNote": "Doubly stochastic matrices can have $p_{ii}=0$ (e.g., a cyclic shift $0 \\to 1 \\to 2 \\to 0$)."
+            },
+            {
+              "id": "c",
+              "text": "The chain must be time-reversible (satisfy detailed balance) with $\\pi_i p_{ij} = \\pi_j p_{ji}$.",
+              "isCorrect": false,
+              "trapNote": "A cyclic shift $0 \\to 1 \\to 2 \\to 0$ is doubly stochastic, yet $p_{01}=1 \\neq p_{10}=0$, so detailed balance fails!"
+            },
+            {
+              "id": "d",
+              "text": "Multiplying $\\pi^{(n)}$ by $P$ decreases Shannon entropy until one state absorbs all mass.",
+              "isCorrect": false,
+              "trapNote": "Doubly stochastic matrices flatten distributions, never increase $\\max_j \\pi_j^{(n)}$, and monotonically INCREASE Shannon entropy toward uniform."
+            }
+          ],
+          "explanation": "In a doubly stochastic chain, equal column sums ($\\sum_i p_{ij}=1$) mean every state has identical total incoming weight—no hub or drain favors one state over another. By the Birkhoff-von Neumann theorem, any finite doubly stochastic matrix is a convex combination of one-to-one permutation matrices, and it spreads probability mass out (increasing entropy).",
+          "tags": [
+            "doubly_stochastic",
+            "birkhoff_von_neumann",
+            "entropy"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: Every symmetric stochastic matrix ($p_{ij} = p_{ji}$) is doubly stochastic, AND every doubly stochastic matrix is symmetric.",
+          "formula": "$$p_{ij} = p_{ji} \\iff \\sum_{i \\in S} p_{ij} = 1$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Only the forward implication is true! Symmetric $\\implies$ doubly stochastic, but NOT vice versa."
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "If $P$ is symmetric ($p_{ij}=p_{ji}$), column $j$ equals row $j$, so every column sums to $1$ and $P$ is doubly stochastic. However, the converse is false: a deterministic cyclic shift $0 \\to 1 \\to 2 \\to 0$ has rows and columns summing to $1$, yet $p_{01}=1 \\neq p_{10}=0$.",
+          "tags": [
+            "doubly_stochastic",
+            "symmetry",
+            "counterexample"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "strategy_mcq",
+          "prompt": "On an exam, you are given a $5 \\times 5$ irreducible, aperiodic transition matrix $P$ and notice that every column sums to $1$. What is the fastest valid way to find the stationary distribution $\\pi$ and mean recurrence time $\\bar{T}_{jj}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Immediately conclude $\\pi_j = 1/5 = 0.2$ and $\\bar{T}_{jj} = 5$ for all $j$, without solving any linear equations.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Solve the $5 \\times 5$ system $\\pi(P - I) = 0$ via Gaussian elimination first, since uniform $\\pi$ only holds if $P$ is also symmetric.",
+              "isCorrect": false,
+              "trapNote": "Uniform $\\pi_j = 1/N$ holds for ANY finite doubly stochastic matrix, symmetric or not!"
+            },
+            {
+              "id": "c",
+              "text": "Use detailed balance $\\pi_i p_{ij} = \\pi_j p_{ji}$, which always holds for doubly stochastic matrices.",
+              "isCorrect": false,
+              "trapNote": "Doubly stochastic matrices need not satisfy detailed balance (e.g., cyclic shift), and solving $\\pi_j = 1/N$ is already immediate."
+            },
+            {
+              "id": "d",
+              "text": "Invert $(I - zP)^{-1}$ and take $\\lim_{z \\to 1^-} (1-z)P(z)$.",
+              "isCorrect": false,
+              "trapNote": "Far too slow for an exam when column sums $= 1$ already give $\\pi_j = 1/N$."
+            }
+          ],
+          "explanation": "Plugging $\\pi_i = 1/N$ into $\\sum_{i=1}^N \\pi_i p_{ij} = \\frac{1}{N} \\sum_{i=1}^N p_{ij} = \\frac{1}{N}(1) = \\pi_j$ proves in two lines that the uniform distribution is stationary. By ergodicity, it is unique and $\\bar{T}_{jj} = 1/\\pi_j = N = 5$.",
+          "tags": [
+            "doubly_stochastic",
+            "exam_shortcut",
+            "stationary_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "grand_idea_recall",
+          "prompt": "Why can an irreducible, doubly stochastic DTMC on a countably infinite state space $S = \\{0, 1, 2, \\dots\\}$ NEVER be positive recurrent?",
+          "formula": "$$\\sum_{i \\in S} p_{ij} = 1 \\; \\forall j \\in S, \\quad |S| = \\infty$$",
+          "answerText": "Because any stationary solution $\\pi = \\pi P$ for an infinite doubly stochastic chain tries to assign equal probability $\\pi_j = c$ to infinitely many states: if $c = 0$ the probabilities sum to $0$, and if $c > 0$ they sum to $\\infty$. Since no valid probability distribution sums to $1$, no stationary distribution exists, so the chain can never be positive recurrent (it must be null recurrent, like 1D/2D symmetric random walks, or transient, like 3D).",
+          "explanation": "Positive recurrence in an irreducible DTMC guarantees a unique stationary distribution $\\pi > 0$ with $\\sum_{j \\in S} \\pi_j = 1$. For a doubly stochastic matrix, uniform constant $\\pi_j = c$ satisfies $\\pi = \\pi P$, which cannot be normalized over an infinite set $S$.",
+          "grandIdea": "Uniform mass cannot be normalized over a countably infinite state space: $\\sum_{j=0}^{\\infty} c \\in \\{0, \\infty\\} \\neq 1$, ruling out positive recurrence.",
+          "tags": [
+            "doubly_stochastic",
+            "infinite_state_space",
+            "null_recurrent",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "Why are ordinary finite-capacity queueing buffers (e.g., $S = \\{0, 1, \\dots, K\\}$) almost NEVER doubly stochastic?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Boundary asymmetry: state $0$ cannot have departures and state $K$ drops arrivals, breaking column sums and producing a skewed geometric occupancy rather than a uniform one.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because queueing matrices are column-stochastic instead of row-stochastic.",
+              "isCorrect": false,
+              "trapNote": "All Kleinrock DTMC transition matrices are row-stochastic."
+            },
+            {
+              "id": "c",
+              "text": "Because queues are always periodic with period $d > 1$.",
+              "isCorrect": false,
+              "trapNote": "Queues with $p_{00} > 0$ are aperiodic, and periodicity does not determine whether $P$ is doubly stochastic."
+            },
+            {
+              "id": "d",
+              "text": "Because queues have infinitely many absorbing states.",
+              "isCorrect": false,
+              "trapNote": "Standard ergodic queues have no absorbing states."
+            }
+          ],
+          "explanation": "In a buffer with boundaries $0$ and $K$, state $0$ has no departure transitions and state $K$ drops excess arrivals (self-looping). This asymmetry makes column sums unequal, which is why steady-state queue occupancy is typically geometric rather than uniform.",
+          "tags": [
+            "doubly_stochastic",
+            "queueing_intuition",
+            "boundary_asymmetry"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "short_recall",
+          "prompt": "Explain the notational difference between $P^{(n)}$ (with parentheses) and $P^n$ (without parentheses), and state the boundary matrices $P^{(0)}$ and $P^{(1)}$.",
+          "answerText": "$P^{(n)} = [p_{ij}^{(n)}]$ is the probabilistic matrix of $n$-step transition probabilities $P(X_{m+n}=j \\mid X_m=i)$, whereas $P^n$ is the algebraic $n$-th matrix power of $P$. The Chapman-Kolmogorov theorem proves $P^{(n)} = P^n$. Boundary conditions are $P^{(0)} = I$ (since $p_{ij}^{(0)} = \\delta_{ij}$) and $P^{(1)} = P$.",
+          "explanation": "Although textbooks use $P^{(n)}$ and $P^n$ interchangeably once Chapman-Kolmogorov is established, $P^{(n)}$ is the probabilistic definition and $P^n$ is the algebraic matrix multiplication.",
+          "tags": [
+            "n_step_transitions",
+            "notation",
+            "boundary_conditions"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_mcq",
+          "prompt": "In deriving the Chapman-Kolmogorov equation $p_{ij}^{(n+m)} = \\sum_{k \\in S} p_{ik}^{(n)} p_{kj}^{(m)}$, which step justifies replacing $P(X_{n+m}=j \\mid X_n=k, X_0=i)$ with $p_{kj}^{(m)}$?",
+          "formula": "$$p_{ij}^{(n+m)} = \\sum_{k \\in S} P(X_{n+m}=j \\mid X_n=k, X_0=i)\\, P(X_n=k \\mid X_0=i)$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "The Markov property drops the past condition $X_0 = i$ given $X_n = k$, and time-homogeneity makes $P(X_{n+m}=j \\mid X_n=k)$ depend only on $m$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Doubly stochastic symmetry guarantees $p_{ik}^{(n)} = p_{ki}^{(n)}$.",
+              "isCorrect": false,
+              "trapNote": "Chapman-Kolmogorov holds for all DTMCs, not just doubly stochastic ones."
+            },
+            {
+              "id": "c",
+              "text": "Independence of $X_{n+m}$ and $X_n$ allows dropping $X_n=k$.",
+              "isCorrect": false,
+              "trapNote": "$X_{n+m}$ and $X_n$ are NOT independent; we drop $X_0=i$, not $X_n=k$."
+            },
+            {
+              "id": "d",
+              "text": "Row normalization forces $P(X_{n+m}=j \\mid X_n=k, X_0=i) = 1$.",
+              "isCorrect": false,
+              "trapNote": "Row normalization says the sum over $j$ is $1$, not each individual entry."
+            }
+          ],
+          "explanation": "Partitioning over all intermediate states $X_n=k$ (Law of Total Probability) and factoring gives $P(X_{n+m}=j \\mid X_n=k, X_0=i) P(X_n=k \\mid X_0=i)$. The Markov property removes $X_0=i$, and time-homogeneity yields $p_{kj}^{(m)}$.",
+          "tags": [
+            "chapman_kolmogorov",
+            "derivation",
+            "markov_property"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: For every integer $n \\ge 0$, the $n$-step transition matrix $P^{(n)} = P^n$ is itself a valid row-stochastic matrix.",
+          "formula": "$$\\sum_{j \\in S} p_{ij}^{(n)} = 1 \\quad \\forall i \\in S, \\; \\forall n \\ge 0$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "No matter how many steps $n$ elapse, starting in $i$ means the chain must be in some state $j \\in S$ at step $n$."
+            }
+          ],
+          "explanation": "Each entry $p_{ij}^{(n)} = P(X_{m+n}=j \\mid X_m=i) \\ge 0$, and summing over all $j \\in S$ gives $\\sum_{j \\in S} P(X_{m+n}=j \\mid X_m=i) = 1$. Thus $P^{(n)}$ is row-stochastic for all $n \\ge 0$.",
+          "tags": [
+            "n_step_transitions",
+            "row_stochastic"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q13",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "strategy_mcq",
+          "prompt": "Given a $3 \\times 3$ transition matrix $P$, you only need the single entry $p_{02}^{(2)}$ (and later $p_{02}^{(3)}$). What is the most efficient way to compute $p_{02}^{(2)}$ via Chapman-Kolmogorov?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Take the dot product of row $0$ of $P$ with column $2$ of $P$: $p_{02}^{(2)} = \\sum_{k=0}^{2} p_{0k} p_{k2}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Compute all $9$ entries of $P^2$, $P^3$, and diagonalize $P = V\\Lambda V^{-1}$ first.",
+              "isCorrect": false,
+              "trapNote": "Way too much work when only one entry at $n=2$ is requested."
+            },
+            {
+              "id": "c",
+              "text": "Take the dot product of column $0$ of $P$ with row $2$ of $P$: $\\sum_{k=0}^2 p_{k0} p_{2k}$.",
+              "isCorrect": false,
+              "trapNote": "Reverses the row/column indices, which gives $p_{20}^{(2)}$ instead of $p_{02}^{(2)}$."
+            },
+            {
+              "id": "d",
+              "text": "Compute $(I - zP)^{-1}$ for all $9$ entries.",
+              "isCorrect": false,
+              "trapNote": "Inverting a $3 \\times 3$ symbolic matrix is unnecessary for $n=2$."
+            }
+          ],
+          "explanation": "By Chapman-Kolmogorov, $p_{02}^{(2)} = \\sum_{k \\in S} p_{0k} p_{k2}$ is simply the dot product of row $0$ of $P$ with column $2$ of $P$. To get $p_{02}^{(3)}$, you only need row $0$ of $P^{(2)}$ dotted with column $2$ of $P$.",
+          "tags": [
+            "chapman_kolmogorov",
+            "exam_shortcut"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q14",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_mcq",
+          "prompt": "Kleinrock defines the matrix $z$-transform $P(z) = \\sum_{n=0}^{\\infty} P^n z^n$ for $|z| < 1$. What closed-form matrix expression does this solve to, and what is $\\Pi(z) = \\sum_{n=0}^{\\infty} \\pi^{(n)} z^n$?",
+          "formula": "$$P(z) = \\sum_{n=0}^{\\infty} P^n z^n, \\quad |z| < 1$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$P(z) = (I - zP)^{-1}$ and $\\Pi(z) = \\pi^{(0)}(I - zP)^{-1}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$P(z) = (zI - P)^{-1}$ and $\\Pi(z) = (zI - P)^{-1} \\pi^{(0)}$.",
+              "isCorrect": false,
+              "trapNote": "Confuses the $z$-transform $(I - zP)^{-1}$ with the resolvent $(zI - P)^{-1}$ (which shifts powers by $z^{-1}$), and puts $\\pi^{(0)}$ on the wrong side."
+            },
+            {
+              "id": "c",
+              "text": "$P(z) = (I + zP)^{-1}$ and $\\Pi(z) = \\pi^{(0)}(I + zP)^{-1}$.",
+              "isCorrect": false,
+              "trapNote": "Sign error: $P(z) - I = P(z)zP$ gives $P(z)(I - zP) = I$, not $(I + zP)$."
+            },
+            {
+              "id": "d",
+              "text": "$P(z) = I - (zP)^{-1}$ and $\\Pi(z) = \\pi^{(0)} - (zP)^{-1}$.",
+              "isCorrect": false,
+              "trapNote": "Algebraic error inverting $I - zP$."
+            }
+          ],
+          "explanation": "Factoring $zP$ out of $\\sum_{n=1}^{\\infty} P^n z^n$ gives $P(z) - I = P(z)zP \\implies P(z)(I - zP) = I \\implies P(z) = (I - zP)^{-1}$. Multiplying on the left by $\\pi^{(0)}$ gives $\\Pi(z) = \\pi^{(0)}(I - zP)^{-1}$.",
+          "tags": [
+            "z_transform",
+            "matrix_generating_function"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q15",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "strategy_mcq",
+          "prompt": "What is the standard 3-step workflow in Kleinrock's $z$-transform method to obtain closed-form $p_{ij}^{(n)}$ for all $n \\ge 0$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1) Compute $P(z) = (I - zP)^{-1}$; 2) Expand each rational entry $P_{ij}(z)$ into partial fractions of the form $\\frac{c}{1 - rz}$; 3) Invert each term via $\\frac{1}{1 - rz} \\leftrightarrow r^n$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "1) Compute $P(z) = (I - zP)^{-1}$; 2) Evaluate $P(1)$; 3) Multiply by $z^n$.",
+              "isCorrect": false,
+              "trapNote": "$P(z)$ has a pole at $z=1$ (since $\\lambda_1=1$), so $P(1)$ diverges!"
+            },
+            {
+              "id": "c",
+              "text": "1) Find eigenvectors $V$ of $P$; 2) Compute $V\\Lambda^n V^{-1}$; 3) Multiply by $(I - zP)$.",
+              "isCorrect": false,
+              "trapNote": "Mixes spectral decomposition with $z$-transforms unnecessarily."
+            },
+            {
+              "id": "d",
+              "text": "1) Differentiate $I - zP$ with respect to $z$; 2) Set $z=0$; 3) Raise to the $n$-th power.",
+              "isCorrect": false,
+              "trapNote": "Setting $z=0$ only gives $P^{(0)}$ or $P^{(1)}$, not general $n$."
+            }
+          ],
+          "explanation": "Kleinrock's $z$-transform workflow turns matrix powers into matrix inversion: invert $(I - zP)$, apply partial fractions to isolate simple poles $\\frac{c}{1-rz}$, and invert using the geometric series $\\frac{1}{1-rz} = \\sum_{n=0}^{\\infty} r^n z^n \\leftrightarrow r^n$.",
+          "tags": [
+            "z_transform",
+            "partial_fractions",
+            "workflow"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q16",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_mcq",
+          "prompt": "For a general 2-state DTMC $P = \\begin{pmatrix} 1-\\alpha & \\alpha \\\\ \\beta & 1-\\beta \\end{pmatrix}$ with $0 < \\alpha + \\beta < 2$, what are its eigenvalues and the resulting closed-form decomposition of $P^n$?",
+          "formula": "$$P = \\begin{pmatrix} 1-\\alpha & \\alpha \\\\ \\beta & 1-\\beta \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\lambda_1 = 1,\\; \\lambda_2 = 1 - \\alpha - \\beta$, and $P^n = \\frac{1}{\\alpha+\\beta}\\begin{pmatrix}\\beta & \\alpha \\\\ \\beta & \\alpha\\end{pmatrix} + \\frac{(1-\\alpha-\\beta)^n}{\\alpha+\\beta}\\begin{pmatrix}\\alpha & -\\alpha \\\\ -\\beta & \\beta\\end{pmatrix}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\lambda_1 = 1,\\; \\lambda_2 = \\alpha + \\beta - 1$, and $P^n = \\frac{1}{\\alpha+\\beta}\\begin{pmatrix}\\alpha & \\beta \\\\ \\alpha & \\beta\\end{pmatrix} + \\frac{(\\alpha+\\beta-1)^n}{\\alpha+\\beta}\\begin{pmatrix}\\beta & -\\beta \\\\ -\\alpha & \\alpha\\end{pmatrix}$.",
+              "isCorrect": false,
+              "trapNote": "Sign error on $\\lambda_2$ AND swaps $\\alpha$ with $\\beta$ in the steady-state matrix (at $n \\to \\infty$, state $0$ has probability $\\frac{\\beta}{\\alpha+\\beta}$, not $\\frac{\\alpha}{\\alpha+\\beta}$)."
+            },
+            {
+              "id": "c",
+              "text": "$\\lambda_1 = 1,\\; \\lambda_2 = 1 - \\alpha\\beta$, and $P^n = \\frac{1}{\\alpha+\\beta}\\begin{pmatrix}\\beta & \\alpha \\\\ \\beta & \\alpha\\end{pmatrix} + \\frac{(1-\\alpha\\beta)^n}{\\alpha+\\beta}\\begin{pmatrix}\\alpha & -\\alpha \\\\ -\\beta & \\beta\\end{pmatrix}$.",
+              "isCorrect": false,
+              "trapNote": "Trace of $P$ is $2 - \\alpha - \\beta = \\lambda_1 + \\lambda_2$, so $\\lambda_2 = 1 - \\alpha - \\beta$, not $1 - \\alpha\\beta$."
+            },
+            {
+              "id": "d",
+              "text": "$\\lambda_1 = 1,\\; \\lambda_2 = 1 - \\alpha - \\beta$, and $P^n = \\frac{1}{\\alpha+\\beta}\\begin{pmatrix}\\beta & \\alpha \\\\ \\beta & \\alpha\\end{pmatrix} + (1-\\alpha-\\beta)^n I$.",
+              "isCorrect": false,
+              "trapNote": "At $n=0$, the two terms must sum to $I$; adding $(1-\\alpha-\\beta)^0 I = I$ would make $P^0 \\neq I$."
+            }
+          ],
+          "explanation": "Solving $\\det(P - \\lambda I) = (\\lambda - 1)(\\lambda - (1-\\alpha-\\beta)) = 0$ gives $\\lambda_1 = 1$ and $\\lambda_2 = 1 - \\alpha - \\beta$. Either spectral decomposition $V\\Lambda^n V^{-1}$ or $(I - zP)^{-1}$ splits $P^n$ into the steady-state rank-1 matrix plus the decaying transient matrix weighted by $(1-\\alpha-\\beta)^n$.",
+          "tags": [
+            "two_state_dtmc",
+            "closed_form",
+            "spectral_decomposition"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q17",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "short_recall",
+          "prompt": "Using the 2-state formula or $z$-transforms, write the closed-form matrix $P^n$ ($n \\ge 0$) for the Gilbert-Elliott wireless channel $P = \\begin{pmatrix} 0.9 & 0.1 \\\\ 0.4 & 0.6 \\end{pmatrix}$.",
+          "formula": "$$P = \\begin{pmatrix} 0.9 & 0.1 \\\\ 0.4 & 0.6 \\end{pmatrix}$$",
+          "answerText": "$P^n = \\begin{pmatrix} 0.8 & 0.2 \\\\ 0.8 & 0.2 \\end{pmatrix} + (0.5)^n \\begin{pmatrix} 0.2 & -0.2 \\\\ -0.8 & 0.8 \\end{pmatrix}$ for $n \\ge 0$.",
+          "explanation": "Here $\\alpha = 0.1$ and $\\beta = 0.4$, so $\\alpha + \\beta = 0.5$ and $\\lambda_2 = 1 - 0.1 - 0.4 = 0.5$. Steady-state probabilities are $\\pi_0 = \\frac{0.4}{0.5} = 0.8$ and $\\pi_1 = \\frac{0.1}{0.5} = 0.2$. Checking $n=0$ gives $I$ and $n=1$ gives $P$.",
+          "tags": [
+            "gilbert_elliott",
+            "closed_form",
+            "calculation"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q18",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: For any finite row-stochastic matrix $P$, $\\lambda_1 = 1$ is ALWAYS an eigenvalue of $P$, with right eigenvector $\\mathbf{1} = (1, 1, \\dots, 1)^T$.",
+          "formula": "$$P\\mathbf{1} = 1 \\cdot \\mathbf{1}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Every row of $P$ sums to $1$, which literally means $(P\\mathbf{1})_i = \\sum_j p_{ij}(1) = 1 = 1 \\cdot (\\mathbf{1})_i$."
+            }
+          ],
+          "explanation": "Because every row of $P$ sums to $1$, multiplying $P$ on the right by the all-ones column vector $\\mathbf{1}$ gives $P\\mathbf{1} = \\mathbf{1}$. Thus $\\lambda_1 = 1$ is always an eigenvalue (and its corresponding left eigenvector $\\pi P = \\pi$ is the stationary distribution).",
+          "tags": [
+            "eigenvalues",
+            "perron_frobenius",
+            "stochastic_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q19",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In a finite ergodic DTMC with diagonalizable $P = V \\Lambda V^{-1}$, what determines the asymptotic geometric rate at which $P^n$ converges to its steady-state limit?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The second-largest eigenvalue modulus (SLEM), $\\lambda_* = \\max_{k \\ge 2} |\\lambda_k| < 1$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "The smallest eigenvalue modulus $\\min_k |\\lambda_k|$.",
+              "isCorrect": false,
+              "trapNote": "The smallest $|\\lambda_k|^n$ decays fastest and vanishes first; the slowest-decaying non-unit mode $\\max_{k \\ge 2} |\\lambda_k|$ dominates the convergence rate."
+            },
+            {
+              "id": "c",
+              "text": "The largest eigenvalue $\\lambda_1 = 1$.",
+              "isCorrect": false,
+              "trapNote": "$\\lambda_1^n = 1^n = 1$ stays constant and represents the steady state itself, not the transient decay rate."
+            },
+            {
+              "id": "d",
+              "text": "The determinant $\\det(V)$ of the eigenvector matrix.",
+              "isCorrect": false,
+              "trapNote": "$V$ scales the coefficients, not the exponential decay rate $\\lambda_k^n$."
+            }
+          ],
+          "explanation": "For a finite ergodic DTMC, $\\lambda_1 = 1$ is simple and all other eigenvalues satisfy $|\\lambda_k| < 1$. As $n \\to \\infty$, each transient term decays as $|\\lambda_k|^n$, so the slowest-decaying mode $\\lambda_* = \\max_{k \\ge 2} |\\lambda_k|$ governs the mixing rate.",
+          "tags": [
+            "slem",
+            "convergence_rate",
+            "eigenvalues"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q20",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: A finite row-stochastic matrix $P$ can have an eigenvalue with $|\\lambda_k| > 1$ if the chain is reducible.",
+          "formula": "$$|\\lambda_k| \\le 1 \\quad \\forall k \\in \\{1, \\dots, N\\}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "No row-stochastic matrix (reducible or not) can ever have $|\\lambda_k| > 1$, because $P^n$ has all entries in $[0,1]$ and cannot blow up!"
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "By Perron-Frobenius (and boundedness of $P^n$ whose entries are probabilities in $[0,1]$), every eigenvalue of any stochastic matrix lies inside or on the unit disk: $|\\lambda_k| \\le 1$.",
+          "tags": [
+            "eigenvalues",
+            "perron_frobenius",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q21",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "short_recall",
+          "prompt": "Inverting $I - zP$ for a 2-state DTMC yields $P_{00}(z) = \\frac{1 - 0.6z}{(1-z)(1-0.5z)}$. Perform partial fraction decomposition and invert to find $p_{00}^{(n)}$ for all $n \\ge 0$.",
+          "formula": "$$P_{00}(z) = \\frac{1 - 0.6z}{(1-z)(1-0.5z)}$$",
+          "answerText": "$P_{00}(z) = \\frac{0.8}{1 - z} + \\frac{0.2}{1 - 0.5z} \\implies p_{00}^{(n)} = 0.8 + 0.2(0.5)^n$ for $n \\ge 0$.",
+          "explanation": "Write $\\frac{1 - 0.6z}{(1-z)(1-0.5z)} = \\frac{A}{1-z} + \\frac{B}{1-0.5z}$. Setting $z=1$ gives $A = \\frac{1-0.6}{1-0.5} = 0.8$; setting $z=2$ gives $B = \\frac{1-1.2}{1-2} = 0.2$. Inverting via $\\frac{1}{1-rz} \\leftrightarrow r^n$ gives $0.8 + 0.2(0.5)^n$.",
+          "tags": [
+            "z_transform",
+            "partial_fractions",
+            "calculation"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q22",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In the state-transition diagram of a DTMC, what is the direct graph-theoretic meaning of the $n$-step transition probability $p_{ij}^{(n)}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The sum of path probabilities (product of edge weights along each walk) over all directed walks of exact length $n$ starting at node $i$ and ending at node $j$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "The probability of the single highest-weight path of length $n$ from $i$ to $j$.",
+              "isCorrect": false,
+              "trapNote": "$p_{ij}^{(n)}$ sums over ALL mutually exclusive walks of length $n$, not just the most likely one."
+            },
+            {
+              "id": "c",
+              "text": "The probability of hitting $j$ for the first time on or before step $n$.",
+              "isCorrect": false,
+              "trapNote": "That would be $\\sum_{k=1}^n f_{ij}^{(k)}$, whereas $p_{ij}^{(n)}$ only asks where the chain is at step $n$ (allowing multiple visits)."
+            },
+            {
+              "id": "d",
+              "text": "The number of edges in the shortest path from $i$ to $j$.",
+              "isCorrect": false,
+              "trapNote": "$p_{ij}^{(n)}$ is a probability in $[0,1]$, not a path length."
+            }
+          ],
+          "explanation": "Expanding $P^n$ entry-by-entry gives $p_{ij}^{(n)} = \\sum_{k_1,\\dots,k_{n-1}} p_{i,k_1} p_{k_1,k_2} \\cdots p_{k_{n-1},j}$, which is literally the sum of probabilities of all directed walks of length $n$ from $i$ to $j$.",
+          "tags": [
+            "graph_interpretation",
+            "chapman_kolmogorov"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_a:q23",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_a",
+          "type": "grand_idea_recall",
+          "prompt": "Synthesize the three perspectives on $P^{(n)}$ covered in Deep Dive A: how do Chapman-Kolmogorov ($P^n$), spectral decomposition ($V\\Lambda^n V^{-1}$), and Kleinrock's $z$-transform ($(I-zP)^{-1}$) all compute the same object?",
+          "answerText": "Chapman-Kolmogorov proves that $n$-step conditional probabilities $P^{(n)}$ equal the $n$-th matrix power $P^n$. Spectral decomposition diagonalizes $P = V\\Lambda V^{-1}$ to turn $P^n$ into scalar eigenvalue powers $\\lambda_k^n$ (revealing the steady-state mode $\\lambda_1=1$ and SLEM decay rate). Kleinrock's $z$-transform sums $\\sum_{n=0}^{\\infty} P^n z^n = (I-zP)^{-1}$ to turn matrix powers into a single matrix inverse, whose poles $z = 1/\\lambda_k$ correspond directly to the eigenvalues of $P$.",
+          "explanation": "All three methods compute $P^{(n)} = P^n$: Chapman-Kolmogorov handles finite step-by-step products, while spectral decomposition and $z$-transform inversion both extract the closed-form transient modes $\\lambda_k^n$ and steady-state limit $\\lambda_1=1$.",
+          "grandIdea": "The poles $1/\\lambda_k$ of $(I - zP)^{-1}$ ARE the reciprocals of the eigenvalues $\\lambda_k$ in $V\\Lambda^n V^{-1}$: $z$-transforms and spectral decomposition are two algebraic routes to the exact same $P^n$.",
+          "tags": [
+            "grand_synthesis",
+            "chapman_kolmogorov",
+            "z_transform",
+            "spectral_decomposition"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_3_deep_b",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.3 Deep Dive B: DTMC Classes, Absorption & Reversibility",
+      "summary": "Deep dive into accessibility and communication classes, canonical block form of reducible P, first-passage generating functions (f_ii^(0)=0), E[V_i|X_0=i], Kleinrock's strict ergodic definition vs C_1+T, k=1 vs k>=2 closed classes and P^infty diagnosis, absorbing fundamental matrix N, detailed balance, Kolmogorov cycle criterion, and cut-set balance.",
+      "order": 11,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Why does two-way communication ($i \\leftrightarrow j$) partition the state space $S$ into disjoint communicating classes, whereas one-way accessibility ($i \\to j$) does NOT?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Communication ($\\leftrightarrow$) is an equivalence relation (reflexive via $p_{ii}^{(0)}=1$, symmetric by definition, and transitive via Chapman-Kolmogorov), whereas accessibility ($\\to$) fails symmetry.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because accessibility ($\\to$) fails reflexivity when $p_{ii} = 0$.",
+              "isCorrect": false,
+              "trapNote": "Every state is accessible from itself in $n=0$ steps since $p_{ii}^{(0)} = 1 > 0$, even when $p_{ii} = 0$."
+            },
+            {
+              "id": "c",
+              "text": "Because accessibility ($\\to$) fails transitivity.",
+              "isCorrect": false,
+              "trapNote": "If $i \\to j$ ($p_{ij}^{(n)}>0$) and $j \\to k$ ($p_{jk}^{(m)}>0$), Chapman-Kolmogorov gives $p_{ik}^{(n+m)} \\ge p_{ij}^{(n)}p_{jk}^{(m)} > 0$, so $\\to$ IS transitive."
+            },
+            {
+              "id": "d",
+              "text": "Because two-way communication requires $p_{ij} > 0$ and $p_{ji} > 0$ in a single step ($n=1$).",
+              "isCorrect": false,
+              "trapNote": "Communication only requires paths of some lengths $n, m \\ge 0$ ($p_{ij}^{(n)}>0$ and $p_{ji}^{(m)}>0$), not $n=1$."
+            }
+          ],
+          "explanation": "An equivalence relation must be reflexive, symmetric, and transitive. One-way accessibility ($i \\to j$) is reflexive and transitive, but NOT symmetric (e.g., $0 \\to 1$ while $1 \\not\\to 0$). Defining $i \\leftrightarrow j$ as $(i \\to j) \\land (j \\to i)$ restores symmetry and cleanly partitions $S$ into disjoint communicating classes.",
+          "tags": [
+            "accessibility",
+            "communication",
+            "equivalence_relation"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: A communicating class $C \\subseteq S$ is closed if and only if $p_{ij} = 0$ for all $i \\in C$ and $j \\notin C$ (equivalently, $\\sum_{j \\in C} p_{ij} = 1$ for all $i \\in C$).",
+          "formula": "$$\\sum_{j \\in C} p_{ij} = 1 \\quad \\forall i \\in C$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "If no one-step transition can leave $C$, no multi-step path can leave $C$ either, so the submatrix on $C$ is standalone row-stochastic."
+            }
+          ],
+          "explanation": "Once a chain enters a closed communicating class $C$, it can never exit $C$. Thus all outgoing probability mass from any $i \\in C$ stays inside $C$, making the restricted submatrix $P_C$ a valid stochastic matrix.",
+          "tags": [
+            "closed_class",
+            "communicating_classes"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Why is every state $i$ inside an open (non-closed) communicating class $C$ automatically transient?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because there exists some $u \\in C$ and $v \\notin C$ with $p_{uv} > 0$; since $i \\to u$ and $v \\not\\to i$ (as $v \\notin C$), there is a positive probability of exiting $C$ and never returning to $i$, so $f_{ii} < 1$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because every open class has period $d > 1$.",
+              "isCorrect": false,
+              "trapNote": "An open class can be aperiodic (e.g. $p_{00}=0.4 > 0$)."
+            },
+            {
+              "id": "c",
+              "text": "Because states in an open class have $p_{ii} = 0$.",
+              "isCorrect": false,
+              "trapNote": "A transient state can easily have a self-loop $p_{ii} > 0$."
+            },
+            {
+              "id": "d",
+              "text": "Because open classes can only exist in infinite-state chains.",
+              "isCorrect": false,
+              "trapNote": "Finite reducible chains routinely have open (transient) classes leading into closed classes."
+            }
+          ],
+          "explanation": "By definition of an open class, some $u \\in C$ can jump to $v \\notin C$. Since $v$ is not in $C$, $v$ cannot reach $u$ (and hence cannot reach $i$). Because $i \\to u$ with positive probability, the chain has a strictly positive chance of leaving $C$ forever, forcing $f_{ii} < 1$.",
+          "tags": [
+            "open_class",
+            "transience"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "When a finite reducible DTMC has $k$ closed classes $C_1, \\dots, C_k$ ordered first and transient states $T$ ordered last, $P$ takes canonical block lower-triangular form. Which statement about its blocks is TRUE?",
+          "formula": "$$P = \\begin{pmatrix} P_1 & 0 & \\cdots & 0 & 0 \\\\ 0 & P_2 & \\cdots & 0 & 0 \\\\ \\vdots & \\vdots & \\ddots & \\vdots & \\vdots \\\\ 0 & 0 & \\cdots & P_k & 0 \\\\ R_1 & R_2 & \\cdots & R_k & Q_T \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "Each $P_r$ is a standalone row-stochastic matrix, the upper-right blocks are $0$, and $Q_T$ is sub-stochastic (at least one row sums to $< 1$).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$Q_T$ is row-stochastic and $R_1, \\dots, R_k$ are all zero matrices.",
+              "isCorrect": false,
+              "trapNote": "If $R_r = 0$ for all $r$, then $T$ would be closed, contradicting that $T$ is transient!"
+            },
+            {
+              "id": "c",
+              "text": "The $0$ blocks appear in the bottom row because transient states cannot reach closed classes.",
+              "isCorrect": false,
+              "trapNote": "Backward! Closed classes cannot leave to reach $T$ or other closed classes, so the $0$ blocks are in the top $k$ block-rows."
+            },
+            {
+              "id": "d",
+              "text": "Each $P_r$ must be a $1 \\times 1$ identity matrix $(1)$.",
+              "isCorrect": false,
+              "trapNote": "A closed class $C_r$ can contain multiple communicating states (e.g., $C_2=\\{2,3\\}$), not just a single absorbing state."
+            }
+          ],
+          "explanation": "In canonical form, each closed class $C_r$ cannot transition outside $C_r$, placing $0$s in the off-diagonal blocks of the top $k$ block-rows and making each $P_r$ row-stochastic. Transient states $T$ can transition to $C_r$ (via $R_r$) or stay in $T$ (via sub-stochastic $Q_T$).",
+          "tags": [
+            "canonical_form",
+            "reducible_dtmc",
+            "block_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: Just as $p_{ii}^{(0)} = 1$, the zero-step first-return probability satisfies $f_{ii}^{(0)} = 1$.",
+          "formula": "$$f_{ii}^{(0)} = 1 \\quad \\text{and} \\quad p_{ii}^{(0)} = 1$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Classic student trap! $f_{ii}^{(0)} = 0$ always, because you cannot 'return for the first time' in $0$ steps."
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "While $p_{ii}^{(0)} = P(X_0=i \\mid X_0=i) = 1$, the first-passage probability $f_{ii}^{(n)}$ is defined for $n \\ge 1$ steps, with boundary condition $f_{ii}^{(0)} = 0$. This ensures $F_{ii}(0) = 0$ so that $P_{ii}(z) = \\frac{1}{1 - F_{ii}(z)}$ evaluates to $\\frac{1}{1-0} = 1 = p_{ii}^{(0)}$ at $z=0$.",
+          "tags": [
+            "first_passage",
+            "boundary_conditions",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Watch the notation asymmetry between $p_{ii}$ and $f_{ii}$ in Kleinrock: does $p_{ii}$ equal $\\sum_{n=1}^{\\infty} p_{ii}^{(n)}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "No! Dropping the superscript on $p_{ii}$ means $p_{ii}^{(1)}$ (one-step self-loop probability in $[0,1]$), whereas dropping it on $f_{ii}$ means $\\sum_{n=1}^{\\infty} f_{ii}^{(n)}$ (total return probability).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Yes, both $p_{ii}$ and $f_{ii}$ denote infinite sums over $n \\ge 1$.",
+              "isCorrect": false,
+              "trapNote": "In a recurrent chain, $\\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\infty$, whereas $p_{ii} = p_{ii}^{(1)} \\le 1$!"
+            },
+            {
+              "id": "c",
+              "text": "No, $p_{ii}$ means $\\lim_{n \\to \\infty} p_{ii}^{(n)}$.",
+              "isCorrect": false,
+              "trapNote": "That limit is $\\pi_i$ (or $p_{ii}^{\\infty}$), not $p_{ii}$."
+            },
+            {
+              "id": "d",
+              "text": "Yes, whenever the chain is irreducible and aperiodic.",
+              "isCorrect": false,
+              "trapNote": "In an irreducible aperiodic recurrent chain, $\\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\infty \\neq p_{ii}^{(1)}$."
+            }
+          ],
+          "explanation": "In Markov chain notation, $p_{ii}$ (no superscript) is shorthand for the $n=1$ entry $p_{ii}^{(1)}$, while $f_{ii}$ is the sum $\\sum_{n=1}^{\\infty} f_{ii}^{(n)}$. For instance, a 2-state toggle $0 \\leftrightarrow 1$ has $p_{00}=0$, yet $\\sum_{n=1}^{\\infty} p_{00}^{(n)} = 0+1+0+1+\\dots = \\infty$.",
+          "tags": [
+            "notation_trap",
+            "first_passage",
+            "self_loop"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "Using Kleinrock's renewal relation $p_{ii}^{(n)} = \\sum_{k=1}^{n} f_{ii}^{(k)} p_{ii}^{(n-k)}$ ($n \\ge 1$) and $p_{ii}^{(0)} = 1$, what is the $z$-transform identity linking $P_{ii}(z) = \\sum_{n=0}^{\\infty} p_{ii}^{(n)} z^n$ and $F_{ii}(z) = \\sum_{n=1}^{\\infty} f_{ii}^{(n)} z^n$?",
+          "formula": "$$p_{ii}^{(n)} = \\sum_{k=1}^{n} f_{ii}^{(k)} p_{ii}^{(n-k)}, \\quad n \\ge 1$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$P_{ii}(z) = 1 + F_{ii}(z)P_{ii}(z) \\implies P_{ii}(z) = \\frac{1}{1 - F_{ii}(z)}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$P_{ii}(z) = F_{ii}(z)P_{ii}(z) \\implies F_{ii}(z) = 1$.",
+              "isCorrect": false,
+              "trapNote": "Forgets the $n=0$ term $p_{ii}^{(0)} = 1$ when summing from $n=0$ to $\\infty$."
+            },
+            {
+              "id": "c",
+              "text": "$P_{ii}(z) = 1 - F_{ii}(z)P_{ii}(z) \\implies P_{ii}(z) = \\frac{1}{1 + F_{ii}(z)}$.",
+              "isCorrect": false,
+              "trapNote": "Sign error on the convolution term."
+            },
+            {
+              "id": "d",
+              "text": "$F_{ii}(z) = \\frac{1}{1 - P_{ii}(z)}$.",
+              "isCorrect": false,
+              "trapNote": "Solving $P_{ii}(z) = \\frac{1}{1-F_{ii}(z)}$ for $F_{ii}(z)$ gives $F_{ii}(z) = 1 - \\frac{1}{P_{ii}(z)}$, not $\\frac{1}{1-P_{ii}(z)}$."
+            }
+          ],
+          "explanation": "Multiplying the renewal convolution by $z^n$ and summing from $n=1$ to $\\infty$ gives $P_{ii}(z) - p_{ii}^{(0)} = F_{ii}(z)P_{ii}(z)$. Since $p_{ii}^{(0)} = 1$, solving gives $P_{ii}(z) = \\frac{1}{1 - F_{ii}(z)}$ (and $F_{ii}(z) = 1 - \\frac{1}{P_{ii}(z)}$).",
+          "tags": [
+            "generating_functions",
+            "renewal_relation",
+            "first_passage"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "For a transient state $i$ ($f_{ii} < 1$), let $V_i = \\sum_{n=0}^{\\infty} \\mathbf{1}\\{X_n = i\\}$ be the total number of visits to $i$ starting from $X_0 = i$ (counting $n=0$). How do the indicator method and Geometric-visit method give $E[V_i \\mid X_0 = i]$?",
+          "formula": "$$E[V_i \\mid X_0 = i] = \\sum_{n=0}^{\\infty} p_{ii}^{(n)} = \\frac{1}{1 - f_{ii}}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "Linearity of expectation on indicators gives $\\sum_{n=0}^{\\infty} p_{ii}^{(n)}$, while $V_i \\sim \\text{Geom}(1 - f_{ii})$ (1-based) gives $\\frac{1}{1 - f_{ii}}$; equivalently take $z \\to 1^-$ in $P_{ii}(z) = \\frac{1}{1 - F_{ii}(z)}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Both methods give $\\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\frac{1}{1 - f_{ii}}$.",
+              "isCorrect": false,
+              "trapNote": "Missing the $n=0$ term ($p_{ii}^{(0)} = 1$) gives $\\frac{f_{ii}}{1 - f_{ii}}$, not $\\frac{1}{1 - f_{ii}}$."
+            },
+            {
+              "id": "c",
+              "text": "$V_i \\sim \\text{Geom}(f_{ii})$, so $E[V_i \\mid X_0 = i] = \\frac{1}{f_{ii}}$.",
+              "isCorrect": false,
+              "trapNote": "The 'success' (termination) probability is the permanent exit probability $1 - f_{ii}$, not $f_{ii}$."
+            },
+            {
+              "id": "d",
+              "text": "Linearity of expectation gives $\\sum_{n=0}^{\\infty} f_{ii}^{(n)} = \\frac{1}{1 - p_{ii}}$.",
+              "isCorrect": false,
+              "trapNote": "Confuses $p_{ii}^{(n)}$ with $f_{ii}^{(n)}$ and $f_{ii}$ with $p_{ii}$."
+            }
+          ],
+          "explanation": "Summing $E[I_n \\mid X_0=i] = p_{ii}^{(n)}$ over $n \\ge 0$ gives $\\sum_{n=0}^{\\infty} p_{ii}^{(n)}$. Sequentially, $X_0=i$ is visit #1, and each return occurs with probability $f_{ii}$ until permanent exit with probability $1-f_{ii}$, so $P(V_i=k \\mid X_0=i) = f_{ii}^{k-1}(1-f_{ii})$ with mean $\\frac{1}{1-f_{ii}}$.",
+          "tags": [
+            "expected_visits",
+            "transience",
+            "geometric_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: State $i$ is recurrent ($f_{ii}=1$) if and only if $\\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\infty$; if $\\sum_{n=1}^{\\infty} p_{ii}^{(n)} < \\infty$, then state $i$ is transient and $\\lim_{n \\to \\infty} p_{ji}^{(n)} = 0$ for all $j \\in S$.",
+          "formula": "$$f_{ii} = 1 \\iff \\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\infty$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Letting $z \\to 1^-$ in $1 + \\sum_{n=1}^{\\infty} p_{ii}^{(n)} z^n = \\frac{1}{1 - F_{ii}(z)}$ proves both directions."
+            }
+          ],
+          "explanation": "Taking $z \\to 1^-$ in $P_{ii}(z) = \\frac{1}{1 - F_{ii}(z)}$ shows that $1 + \\sum_{n=1}^{\\infty} p_{ii}^{(n)} = \\frac{1}{1 - f_{ii}}$. This diverges to $\\infty$ if and only if $f_{ii} = 1$ (recurrent). When transient ($f_{ii}<1$), the convergent series forces $p_{ii}^{(n)} \\to 0$ and indeed $p_{ji}^{(n)} \\to 0$ for all $j$.",
+          "tags": [
+            "recurrence_criterion",
+            "transience",
+            "limit"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "According to the Finite Chain Theorem for any DTMC with $|S| < \\infty$, which statement is ALWAYS true?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Null-recurrent states cannot exist, and not all states can be transient; therefore, every finite irreducible DTMC has all positive-recurrent states.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Every finite DTMC has no transient states.",
+              "isCorrect": false,
+              "trapNote": "A finite reducible DTMC CAN have transient states (e.g., an absorbing chain); it just cannot have ALL states transient."
+            },
+            {
+              "id": "c",
+              "text": "Every finite irreducible DTMC is aperiodic.",
+              "isCorrect": false,
+              "trapNote": "A finite irreducible DTMC can still be periodic (e.g., 2-state toggle with $p_{01}=p_{10}=1$)."
+            },
+            {
+              "id": "d",
+              "text": "Null-recurrent states can exist in a finite chain if the chain is periodic.",
+              "isCorrect": false,
+              "trapNote": "Null recurrence is strictly impossible in any finite-state DTMC, periodic or not."
+            }
+          ],
+          "explanation": "In a finite DTMC, if all states were transient then $\\lim_{n\\to\\infty} \\sum_{j \\in S} p_{ij}^{(n)} = \\sum_{j \\in S} 0 = 0 \\neq 1$, violating row normalization. Moreover, null-recurrent states cannot exist when $|S| < \\infty$. Thus every finite irreducible DTMC is positive recurrent.",
+          "tags": [
+            "finite_chain_theorem",
+            "positive_recurrence",
+            "null_recurrence"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "strategy_mcq",
+          "prompt": "You are given an irreducible 3-state DTMC where NO state has a self-loop ($p_{00} = p_{11} = p_{22} = 0$). How can you still prove the entire chain is aperiodic ($d(i) = 1$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Find two return paths from state $0$ back to $0$ whose lengths are coprime (e.g., length $2$ and length $3$, so $\\gcd(2,3)=1$), then apply the class property $d(0)=d(1)=d(2)=1$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "You cannot; having $p_{ii} = 0$ for all $i$ forces every state to be periodic with $d(i) \\ge 2$.",
+              "isCorrect": false,
+              "trapNote": "$p_{ii} > 0$ is sufficient for aperiodicity, NOT necessary!"
+            },
+            {
+              "id": "c",
+              "text": "Check that all entries of $P$ are strictly positive.",
+              "isCorrect": false,
+              "trapNote": "All entries of $P$ do not need to be positive (and here $p_{ii}=0$ already fails that)."
+            },
+            {
+              "id": "d",
+              "text": "Check that $P$ is doubly stochastic.",
+              "isCorrect": false,
+              "trapNote": "A cyclic shift $0 \\to 1 \\to 2 \\to 0$ is doubly stochastic yet has period $d=3$."
+            }
+          ],
+          "explanation": "Period $d(i) = \\gcd\\{n \\ge 1 : p_{ii}^{(n)} > 0\\}$. While $p_{ii}>0$ immediately gives $d(i)=1$, a state without self-loops is also aperiodic whenever it has return cycles of coprime lengths (e.g. $0\\to 1\\to 0$ of length $2$ and $0\\to 1\\to 2\\to 0$ of length $3$). Since periodicity is a class property, irreducibility spreads $d=1$ to all states.",
+          "tags": [
+            "periodicity",
+            "aperiodic",
+            "class_property"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Consider a $C_1 + T$ chain (one closed aperiodic positive-recurrent class $C_1$ plus a transient state $T$). Even though time averages along a single sample path equal the unique stationary ensemble average, why is this chain NOT an 'ergodic Markov chain' under Kleinrock's strict Section 2.3 definition?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Kleinrock's Section 2.3 definition requires BOTH irreducibility AND that all states are ergodic (positive recurrent & aperiodic); $C_1 + T$ is reducible and its transient state is not recurrent.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because $C_1 + T$ has infinitely many stationary distributions.",
+              "isCorrect": false,
+              "trapNote": "$C_1 + T$ actually has a UNIQUE stationary and limiting distribution (with $\\pi_t = 0$ on $T$); infinitely many $\\pi$ only occurs when there are $k \\ge 2$ closed classes."
+            },
+            {
+              "id": "c",
+              "text": "Because $\\lim_{n \\to \\infty} p_{ij}^{(n)}$ does not exist for $i \\in T$.",
+              "isCorrect": false,
+              "trapNote": "The limit exists and is identical for all starting states $i$, including $i \\in T$."
+            },
+            {
+              "id": "d",
+              "text": "Because time averages do NOT equal ensemble averages when starting in $T$.",
+              "isCorrect": false,
+              "trapNote": "A chain started in $T$ spends only finite time in $T$, so its infinite-horizon time average still converges to $\\pi$."
+            }
+          ],
+          "explanation": "In Section 2.3, Kleinrock builds 'ergodic' from the state level upward: an ergodic state is positive recurrent and aperiodic, and an ergodic chain is irreducible with all states ergodic. Thus $C_1 + T$ has a unique limiting $\\pi$ (with $\\pi_t=0$ for $t \\in T$), yet fails Kleinrock's strict irreducibility/ergodic-chain label.",
+          "tags": [
+            "ergodic_definition",
+            "reducible_dtmc",
+            "kleinrock_trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q13",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "How does a reducible DTMC with $k=1$ closed ergodic class + transient states $T$ differ from one with $k \\ge 2$ closed ergodic classes $C_1, \\dots, C_k$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "With $k=1$, there is a unique limiting and stationary distribution ($\\pi_t=0$ on $T$); with $k \\ge 2$, $\\lim_{n\\to\\infty} p_{ij}^{(n)}$ depends on initial state $i$ and infinitely many stationary distributions $\\sum_{r=1}^k w_r \\pi^{(r)}$ exist.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "With $k=1$, transient states keep positive steady-state probability; with $k \\ge 2$, they get $0$.",
+              "isCorrect": false,
+              "trapNote": "Transient states ALWAYS have $\\pi_t = 0$ in every stationary distribution, whether $k=1$ or $k \\ge 2$."
+            },
+            {
+              "id": "c",
+              "text": "With $k \\ge 2$, no stationary distribution $\\pi = \\pi P$ exists at all.",
+              "isCorrect": false,
+              "trapNote": "Not zero solutions—INFINITELY MANY solutions exist (any convex combination of each closed class's $\\pi^{(r)}$)."
+            },
+            {
+              "id": "d",
+              "text": "With $k=1$, rows of $P^\\infty$ differ depending on whether you start in $T$ or $C_1$.",
+              "isCorrect": false,
+              "trapNote": "When $k=1$, all paths starting in $T$ are forced into the single trap $C_1$, so every row of $P^\\infty$ is identical."
+            }
+          ],
+          "explanation": "With $k=1$ closed ergodic class, every trajectory from $T$ eventually enters $C_1$ with probability $1$, yielding identical rows in $P^\\infty$ and a unique $\\pi$. With $k \\ge 2$ traps, rows of $P^\\infty$ depend on which trap is entered, and any mixture $\\sum_{r=1}^k w_r \\pi^{(r)}$ solves $\\pi = \\pi P$.",
+          "tags": [
+            "closed_classes",
+            "stationary_distribution",
+            "limiting_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q14",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "strategy_mcq",
+          "prompt": "Suppose an exam gives you ONLY $P^\\infty = \\lim_{n \\to \\infty} P^n$ (without $P$). If Row 3 is $(1, 0, 0, 0)$—identical to Row 0—how do you know for sure whether state $3$ belongs to closed class $\\{0\\}$ or is actually a transient state absorbed into $\\{0\\}$?",
+          "formula": "$$P^\\infty = \\begin{pmatrix} 1 & 0 & 0 & 0 \\\\ 0 & 0.5 & 0.5 & 0 \\\\ 0 & 0.5 & 0.5 & 0 \\\\ 1 & 0 & 0 & 0 \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "Check the diagonal entry $p_{33}^\\infty$ (and Column 3): since $p_{33}^\\infty = 0$ (Column 3 is all zeros), state $3$ is transient and NOT in closed class $\\{0\\}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Since Row 3 equals Row 0, state $3$ must be in the same closed communicating class as state $0$.",
+              "isCorrect": false,
+              "trapNote": "This is the exact sneaky trap! Identical rows only mean 'same closed class' AFTER you verify both states have $p_{ii}^\\infty > 0$."
+            },
+            {
+              "id": "c",
+              "text": "State $3$ forms a brand new closed class $C_3 = \\{3\\}$.",
+              "isCorrect": false,
+              "trapNote": "A closed class $C_3 = \\{3\\}$ would require $p_{33}^\\infty = 1$, not $0$."
+            },
+            {
+              "id": "d",
+              "text": "It is impossible to tell from $P^\\infty$ without knowing $P$.",
+              "isCorrect": false,
+              "trapNote": "Column $i$ and diagonal $p_{ii}^\\infty$ in $P^\\infty$ always distinguish transient vs. positive-recurrent states."
+            }
+          ],
+          "explanation": "Step 1 of the $P^\\infty$ X-ray test checks the diagonal entry $p_{ii}^\\infty$ (and column $i$): $p_{ii}^\\infty = 0$ proves state $i$ is transient. Only among states with $p_{ii}^\\infty > 0$ do identical rows imply belonging to the same closed class.",
+          "tags": [
+            "P_infinity",
+            "diagnostics",
+            "trap"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q15",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "In a finite absorbing Markov chain with canonical matrix $P = \\begin{pmatrix} I_r & 0 \\\\ R & Q_T \\end{pmatrix}$ ($r$ absorbing states, $m$ transient states), what is the fundamental matrix $N$ and what does entry $N_{ij}$ represent?",
+          "formula": "$$P^n = \\begin{pmatrix} I_r & 0 \\\\ (I_m + Q_T + \\dots + Q_T^{n-1})R & Q_T^n \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$N = (I_m - Q_T)^{-1} = \\sum_{n=0}^{\\infty} Q_T^n$, and $N_{ij}$ is the expected number of visits to transient state $j$ before absorption, starting from transient state $i$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$N = (I_m - Q_T)^{-1} R$, and $N_{ij}$ is the probability of absorbing into state $j$ from $i$.",
+              "isCorrect": false,
+              "trapNote": "$(I_m - Q_T)^{-1} R = NR$ is the absorption probability matrix $B$, not the fundamental matrix $N$."
+            },
+            {
+              "id": "c",
+              "text": "$N = (I_m + Q_T)^{-1}$, and $N_{ij}$ is the variance of visits to $j$.",
+              "isCorrect": false,
+              "trapNote": "Geometric series $\\sum_{n=0}^{\\infty} Q_T^n$ sums to $(I_m - Q_T)^{-1}$, not $(I_m + Q_T)^{-1}$."
+            },
+            {
+              "id": "d",
+              "text": "$N = (I_r - R)^{-1}$, and $N_{ij}$ is the expected steps from $i$ to $j$.",
+              "isCorrect": false,
+              "trapNote": "$R$ is $m \\times r$ (not even square in general!), so $I_r - R$ is undefined."
+            }
+          ],
+          "explanation": "Since $T$ is transient, $Q_T^n \\to 0$, and the matrix geometric series $\\sum_{n=0}^{\\infty} Q_T^n$ converges to $N = (I_m - Q_T)^{-1}$. Because $(Q_T^n)_{ij}$ is the probability of being in transient state $j$ at step $n$ starting from $i$, summing over $n \\ge 0$ gives the expected total visits $N_{ij}$ before absorption.",
+          "tags": [
+            "absorbing_chains",
+            "fundamental_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q16",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "Once you compute the fundamental matrix $N = (I_m - Q_T)^{-1}$ for an absorbing chain $P = \\begin{pmatrix} I_r & 0 \\\\ R & Q_T \\end{pmatrix}$, how do you obtain the expected steps until absorption $t_i$ and absorption probabilities $B_{ir}$?",
+          "formula": "$$N = (I_m - Q_T)^{-1}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$t = N\\mathbf{1}_m$ (i.e., $t_i = \\sum_{j \\in T} N_{ij}$) and $B = NR$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$t = R\\mathbf{1}_r$ and $B = RN$.",
+              "isCorrect": false,
+              "trapNote": "$R$ is $m \\times r$ and $N$ is $m \\times m$, so $RN$ is dimensionally invalid and $R\\mathbf{1}_r$ only gives 1-step absorption probability."
+            },
+            {
+              "id": "c",
+              "text": "$t = N^T \\mathbf{1}_m$ and $B = N^{-1} R$.",
+              "isCorrect": false,
+              "trapNote": "Summing down columns ($N^T \\mathbf{1}_m$) mixes different starting states; you sum across row $i$ ($N\\mathbf{1}_m$). Also $B = NR$, not $N^{-1}R$."
+            },
+            {
+              "id": "d",
+              "text": "$t_i = N_{ii}$ and $B = Q_T R$.",
+              "isCorrect": false,
+              "trapNote": "$N_{ii}$ only counts visits to the starting state $i$, missing visits to other transient states before absorption."
+            }
+          ],
+          "explanation": "Summing $N_{ij}$ across all transient states $j \\in T$ gives the total expected steps $t_i = \\sum_{j \\in T} N_{ij}$ before absorption ($t = N\\mathbf{1}_m$). Multiplying $N$ by $R$ gives $B = NR = \\sum_{n=0}^{\\infty} Q_T^n R$, the $m \\times r$ matrix of absorption probabilities.",
+          "tags": [
+            "absorbing_chains",
+            "absorption_probabilities",
+            "mean_time_to_absorption"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q17",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "short_recall",
+          "prompt": "When solving $\\pi = \\pi P$ for an $N$-state ergodic DTMC, why is one of the $N$ balance equations always redundant, and what replaces it?",
+          "answerText": "Rewriting $\\pi = \\pi P$ as $\\pi(P - I) = 0$, every row of $P - I$ sums to $1 - 1 = 0$, so the columns of $P - I$ sum to the zero vector (rank $\\le N - 1$). Adding all $N$ equations gives $0 = 0$. Therefore, drop any one balance equation and replace it with the normalization condition $\\sum_{j=0}^{N-1} \\pi_j = 1$.",
+          "explanation": "Because $P$ is row-stochastic, $(P-I)\\mathbf{1} = \\mathbf{0}$, guaranteeing linear dependence among the $N$ equations of $\\pi(P-I)=0$. Normalization $\\sum_j \\pi_j = 1$ supplies the missing independent equation.",
+          "tags": [
+            "global_balance",
+            "redundancy",
+            "normalization"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q18",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "What is the detailed (local) balance equation for a DTMC, and why does it imply both global balance and time-reversibility?",
+          "formula": "$$\\pi_i p_{ij} = \\pi_j p_{ji} \\quad \\forall i,j \\in S$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "Summing $\\pi_i p_{ij} = \\pi_j p_{ji}$ over $i \\in S$ yields $\\sum_i \\pi_i p_{ij} = \\pi_j \\sum_i p_{ji} = \\pi_j$ (global balance), and the backward transition probability $\\tilde{p}_{ji} = \\frac{\\pi_i p_{ij}}{\\pi_j}$ equals $p_{ji}$ (time-reversibility).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Summing over $j \\in S$ yields $\\pi_i = \\pi_j$, proving $\\pi$ is uniform.",
+              "isCorrect": false,
+              "trapNote": "Summing over $j$ gives $\\pi_i = \\sum_j \\pi_j p_{ji}$, which is global balance for $i$, NOT $\\pi_i = \\pi_j$."
+            },
+            {
+              "id": "c",
+              "text": "It forces $p_{ij} = p_{ji}$ for all $i, j \\in S$.",
+              "isCorrect": false,
+              "trapNote": "Detailed balance equates FLOWS $\\pi_i p_{ij} = \\pi_j p_{ji}$, not raw probabilities $p_{ij} = p_{ji}$."
+            },
+            {
+              "id": "d",
+              "text": "It holds for every ergodic DTMC regardless of cycle structure.",
+              "isCorrect": false,
+              "trapNote": "Circulating chains (like $0 \\to 1 \\to 2 \\to 0$) are ergodic yet violate detailed balance."
+            }
+          ],
+          "explanation": "Detailed balance equates pairwise probability flow $\\pi_i p_{ij} = \\pi_j p_{ji}$ on every edge. Summing over $i$ automatically satisfies global balance $\\pi = \\pi P$, and Bayes' rule shows the time-reversed transition probability $\\tilde{p}_{ji} = P(X_n=i \\mid X_{n+1}=j) = \\frac{\\pi_i p_{ij}}{\\pi_j}$ equals $p_{ji}$.",
+          "tags": [
+            "detailed_balance",
+            "time_reversibility",
+            "global_balance"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q19",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Before attempting to solve an ergodic DTMC via detailed balance $\\pi_i p_{ij} = \\pi_j p_{ji}$, what two-step visual check on the transition diagram guarantees detailed balance is valid (without needing cycle products)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1) No one-way streets ($p_{ij} > 0 \\iff p_{ji} > 0$), AND 2) No closed loops of length $\\ge 3$ (the graph is a 1D line or tree).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "1) Every state has a self-loop ($p_{ii} > 0$), AND 2) The chain is finite.",
+              "isCorrect": false,
+              "trapNote": "Self-loops and finiteness ensure aperiodicity/pos. recurrence, not detailed balance."
+            },
+            {
+              "id": "c",
+              "text": "1) Columns sum to $1$, AND 2) No absorbing states exist.",
+              "isCorrect": false,
+              "trapNote": "A doubly stochastic cyclic shift $0 \\to 1 \\to 2 \\to 0$ has columns summing to $1$ and no absorbing states, yet violates detailed balance."
+            },
+            {
+              "id": "d",
+              "text": "1) Only one-way forward arrows exist, AND 2) State $0$ is aperiodic.",
+              "isCorrect": false,
+              "trapNote": "Any single one-way arrow ($p_{ij}>0, p_{ji}=0$) immediately disqualifies detailed balance!"
+            }
+          ],
+          "explanation": "If any edge is one-way ($p_{ij}>0, p_{ji}=0$), then $\\pi_i p_{ij} > 0 \\neq 0 = \\pi_j p_{ji}$ breaks detailed balance. If all edges are two-way and the graph has no cycles of length $\\ge 3$ (a tree or 1D nearest-neighbor chain), probability cannot circulate, so detailed balance is 100% guaranteed.",
+          "tags": [
+            "detailed_balance",
+            "visual_check",
+            "tree_graph"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q20",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "formula_mcq",
+          "prompt": "If a DTMC has two-way edges ($p_{ij}>0 \\iff p_{ji}>0$) AND contains a closed loop $i_1 \\leftrightarrow i_2 \\leftrightarrow \\dots \\leftrightarrow i_m \\leftrightarrow i_1$ of length $m \\ge 3$, what is Kolmogorov's cycle criterion for detailed balance to hold?",
+          "formula": "$$p_{i_1, i_2} p_{i_2, i_3} \\cdots p_{i_m, i_1} = \\;?$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "Around every closed loop, the product of transition probabilities clockwise equals the product counterclockwise: $p_{i_1,i_2}\\cdots p_{i_m,i_1} = p_{i_1,i_m}\\cdots p_{i_2,i_1}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Around every closed loop, the sum of clockwise probabilities equals the sum of counterclockwise probabilities.",
+              "isCorrect": false,
+              "trapNote": "Kolmogorov's criterion multiplies probabilities around the cycle, because $\\frac{\\pi_{i_2}}{\\pi_{i_1}} \\frac{\\pi_{i_3}}{\\pi_{i_2}} \\cdots \\frac{\\pi_{i_1}}{\\pi_{i_m}} = 1$."
+            },
+            {
+              "id": "c",
+              "text": "Every edge in the loop must satisfy $p_{i_r, i_{r+1}} = p_{i_{r+1}, i_r}$.",
+              "isCorrect": false,
+              "trapNote": "Individual edges do NOT need equal forward/backward probabilities; only the full-cycle products must match."
+            },
+            {
+              "id": "d",
+              "text": "The product of clockwise probabilities around the loop must equal $1$.",
+              "isCorrect": false,
+              "trapNote": "The product can be any positive number $<1$, as long as the counterclockwise product equals the exact same number."
+            }
+          ],
+          "explanation": "Multiplying $\\frac{\\pi_{i_{r+1}}}{\\pi_{i_r}} = \\frac{p_{i_r, i_{r+1}}}{p_{i_{r+1}, i_r}}$ around a closed loop cancels all $\\pi$s to $1$, leaving the necessary and sufficient Kolmogorov cycle condition: clockwise product = counterclockwise product.",
+          "tags": [
+            "kolmogorov_criterion",
+            "detailed_balance",
+            "cycles"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q21",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "strategy_mcq",
+          "prompt": "In a 'skip-free to the left' DTMC (such as an $M/G/1$ queue), state $i$ can jump forward to any $j > i$ (e.g., $p_{02} > 0$), but can only step backward by $1$ ($i \\to i-1$, so $p_{20} = 0$). Does detailed balance hold, and what shortcut replaces it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Detailed balance fails due to one-way forward jumps ($p_{02}>0, p_{20}=0$), but cut-set (level-crossing) balance $\\sum_{i=0}^{k-1} \\pi_i \\sum_{j \\ge k} p_{ij} = \\pi_k p_{k,k-1}$ holds and solves $\\pi_k$ recursively!",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Detailed balance still holds on all adjacent pairs $(k-1, k)$.",
+              "isCorrect": false,
+              "trapNote": "Adjacent-pair equations $\\pi_0 p_{01} = \\pi_1 p_{10}$ ignore the jump $0 \\to 2$ crossing the cut between $0$ and $\\{1,2\\}$!"
+            },
+            {
+              "id": "c",
+              "text": "Neither detailed balance nor cut-set balance holds; you must invert $(I - zP)^{-1}$.",
+              "isCorrect": false,
+              "trapNote": "Cut-set balance across $\\{0,\\dots,k-1\\}$ vs $\\{k,k+1,\\dots\\}$ ALWAYS holds in steady state for any Markov chain, and here the right-to-left side has only the single term $\\pi_k p_{k,k-1}$."
+            },
+            {
+              "id": "d",
+              "text": "The chain is reducible because $p_{20} = 0$.",
+              "isCorrect": false,
+              "trapNote": "$2 \\to 1 \\to 0$ still connects $2$ back to $0$ in 2 steps, so the chain is irreducible."
+            }
+          ],
+          "explanation": "Because $p_{02}>0$ while $p_{20}=0$, pairwise detailed balance fails. However, drawing a cut between $\\{0,\\dots,k-1\\}$ and $\\{k,k+1,\\dots\\}$ equates total Left$\\to$Right flow to Right$\\to$Left flow. Since backward steps are at most size $1$, only $\\pi_k p_{k,k-1}$ crosses Right$\\to$Left, allowing recursive solution.",
+          "tags": [
+            "cut_set_balance",
+            "skip_free",
+            "mg1_preview"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q22",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "short_recall",
+          "prompt": "State the Fundamental Limit Theorem for an ergodic DTMC (irreducible, positive recurrent, aperiodic), including the exact formula relating $\\pi_j$, $\\lim_{n\\to\\infty} p_{ij}^{(n)}$, and $\\bar{T}_{jj}$.",
+          "answerText": "For an ergodic DTMC, $\\lim_{n\\to\\infty} p_{ij}^{(n)} = \\pi_j = \\frac{1}{\\bar{T}_{jj}} > 0$ exists for all $i,j \\in S$, is independent of the initial state $i$, and $\\pi$ is the unique stationary probability distribution solving $\\pi = \\pi P$ with $\\sum_{j \\in S} \\pi_j = 1$.",
+          "explanation": "If a chain returns to state $j$ every $\\bar{T}_{jj}$ steps on average, it spends fraction $1/\\bar{T}_{jj}$ of its long-run steps in state $j$, and aperiodicity ensures convergence of $p_{ij}^{(n)}$ without oscillation.",
+          "tags": [
+            "fundamental_limit_theorem",
+            "ergodic_dtmc",
+            "mean_recurrence_time"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_3_deep_b:q23",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_3_deep_b",
+          "type": "grand_idea_recall",
+          "prompt": "Summarize the complete Kleinrock Section 2.3 diagnostic and solution pipeline: given any DTMC transition matrix $P$, how do class structure, recurrence, $P^\\infty$, the fundamental matrix $N$, and balance shortcuts fit together?",
+          "answerText": "First, partition $S$ into communicating classes via $\\leftrightarrow$ to check irreducibility (1 class vs. reducible canonical block form). Second, classify recurrence ($\\sum p_{ii}^{(n)} = \\infty$ or finite closed class) and period $d(i)$: if irreducible, positive recurrent, and aperiodic (ergodic), a unique $\\pi > 0$ exists with $\\pi_j = 1/\\bar{T}_{jj}$—solved fast via doubly stochastic symmetry, detailed balance (trees/Kolmogorov cycles), cut-set balance (skip-free), or $\\pi = \\pi P$ dropping one redundant row. Third, if reducible, $k=1$ closed ergodic class + $T$ still yields a unique $\\pi$ (with $\\pi_t=0$), whereas $k \\ge 2$ traps produce infinitely many $\\pi$ and require $N = (I-Q_T)^{-1}$ to compute transient visits, absorption time $t = N\\mathbf{1}$, and absorption probabilities $B = NR$.",
+          "explanation": "Every DTMC analysis starts with structure (classes, transience/recurrence, period) before choosing the right algebraic tool (steady-state balance vs. absorbing fundamental matrix).",
+          "grandIdea": "Classify the graph first (classes, recurrence, period), then pick the matching solver: balance shortcuts for single-class equilibrium, or $N=(I-Q_T)^{-1}$ for multi-trap absorption.",
+          "tags": [
+            "grand_synthesis",
+            "dtmc_pipeline",
+            "kleinrock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_4_deep_a",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.4 Deep Dive A: CTMC Generator Q, P(t) & Explosion",
+      "summary": "Deep dive into Continuous-Time Markov Chains: competing exponential clocks, o(Delta t) infinitesimal behavior, why single-visit holding times do not sum to 1 hour, generator matrix Q = P'(0), Kolmogorov forward and backward equations, solving P(t) = e^{Qt} via undetermined coefficients, Laplace transforms (sI - Q)^{-1}, and spectral decomposition, why Chapman-Kolmogorov sums over countable S, and explosion time T_inf vs. regularity.",
+      "order": 12,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "concept_mcq",
+          "prompt": "Why does the continuous-time Markov property force the holding (sojourn) time $\\tau_i$ in any non-absorbing state $i$ to be Exponentially distributed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because $P(\\tau_i > s + t \\mid \\tau_i > s) = P(\\tau_i > t)$ for all $s, t \\ge 0$, and the Exponential is the unique continuous memoryless distribution.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because the Central Limit Theorem forces the sum of infinitesimal waiting intervals to converge to an Exponential distribution.",
+              "isCorrect": false,
+              "trapNote": "The CLT produces Normal distributions, not Exponential distributions; memorylessness is the exact mechanism."
+            },
+            {
+              "id": "c",
+              "text": "Because Geometric holding times are impossible when the state space $S$ is countably infinite.",
+              "isCorrect": false,
+              "trapNote": "Geometric holding times belong to discrete-time Markov chains regardless of whether $S$ is finite or infinite; here time $t \\in [0, \\infty)$ is continuous."
+            },
+            {
+              "id": "d",
+              "text": "Because every transition rate $q_{ij}$ must lie strictly between $0$ and $1$ to form a valid probability.",
+              "isCorrect": false,
+              "trapNote": "Rates $q_{ij} \\ge 0$ are measured per unit time and can exceed $1$; they are not probabilities."
+            }
+          ],
+          "explanation": "By the continuous-time Markov property, remaining in state $i$ for $t$ more units given we have already stayed $s$ units cannot depend on $s$: $P(\\tau_i > s+t \\mid \\tau_i > s) = P(\\tau_i > t)$. The Exponential distribution is the unique continuous distribution satisfying this memoryless property.",
+          "tags": [
+            "ctmc_foundations",
+            "holding_times",
+            "memoryless"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: In the competing-clocks model for state $i$ with independent clocks $T_{ij} \\sim \\text{Exp}(q_{ij})$ ($j \\ne i$), the holding time $\\tau_i = \\min_{j \\ne i} T_{ij}$ and the winning destination state $J$ are statistically independent.",
+          "formula": "$$\\tau_i \\sim \\text{Exp}(v_i), \\quad v_i = \\sum_{j \\ne i} q_{ij}, \\quad P(J = j \\mid \\tau_i = t) = \\frac{q_{ij}}{v_i}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Trap: thinking a very fast jump must come from the fastest clock. Because all clocks are memoryless exponential, knowing how quickly the minimum rang gives zero information about which clock won."
+            }
+          ],
+          "explanation": "A fundamental property of independent exponential clocks is that $\\min_{j \\ne i} T_{ij}$ is independent of $\\arg\\min_{j \\ne i} T_{ij}$. Whether the chain jumps quickly or slowly out of state $i$, the probability that destination $j$ wins is always $r_{ij} = q_{ij} / v_i$.",
+          "tags": [
+            "competing_clocks",
+            "holding_times",
+            "independence"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "In an $M/M/2$ queue with arrival rate $\\lambda = 3\\text{/min}$ and per-server service rate $\\mu = 4\\text{/min}$, the system is in state $X(0) = 2$ (both servers busy). What are the mean holding time $E[\\tau_2]$ and the probability $r_{21}$ that the next event is a departure?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$E[\\tau_2] = \\frac{1}{11}\\text{ min}$ and $r_{21} = \\frac{8}{11}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$E[\\tau_2] = \\frac{1}{7}\\text{ min}$ and $r_{21} = \\frac{4}{7}$",
+              "isCorrect": false,
+              "trapNote": "Trap: forgetting that both servers are busy in state $2$, so the total departure rate is $2\\mu = 8\\text{/min}$, not $\\mu = 4\\text{/min}$."
+            },
+            {
+              "id": "c",
+              "text": "$E[\\tau_2] = \\frac{1}{11}\\text{ min}$ and $r_{21} = \\frac{3}{11}$",
+              "isCorrect": false,
+              "trapNote": "$3/11$ is the arrival probability $r_{23}$, not the departure probability $r_{21}$."
+            },
+            {
+              "id": "d",
+              "text": "$E[\\tau_2] = 11\\text{ min}$ and $r_{21} = \\frac{8}{11}$",
+              "isCorrect": false,
+              "trapNote": "Trap: confusing rate $v_2 = 11\\text{/min}$ with mean holding time $E[\\tau_2] = 1/v_2 = 1/11\\text{ min}$."
+            }
+          ],
+          "explanation": "In state $2$, three independent clocks compete: one arrival clock ($2 \\to 3$) at rate $\\lambda = 3$, and two server completion clocks ($2 \\to 1$) each at rate $\\mu = 4$, giving $q_{21} = 8$. Total exit rate is $v_2 = 3 + 8 = 11\\text{/min}$, so $E[\\tau_2] = 1/11\\text{ min}$ and $r_{21} = 8/11$.",
+          "tags": [
+            "competing_clocks",
+            "mm2",
+            "holding_times"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In the infinitesimal expansion $p_{ij}(\\Delta t) = q_{ij}\\Delta t + o(\\Delta t)$ ($i \\ne j$), what does the $o(\\Delta t)$ term represent physically, and which expression belongs in $o(\\Delta t)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Events with $2$ or more jumps in $\\Delta t$; $( \\Delta t )^2$ is $o(\\Delta t)$, whereas $5\\Delta t$ is not.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Single-jump events in $\\Delta t$; $5\\Delta t$ is $o(\\Delta t)$, whereas $(\\Delta t)^2$ is not.",
+              "isCorrect": false,
+              "trapNote": "$\\lim_{\\Delta t \\to 0} (5\\Delta t)/\\Delta t = 5 \\ne 0$, so $5\\Delta t$ is NOT $o(\\Delta t)$. Single jumps are order $\\Delta t$, not $o(\\Delta t)$."
+            },
+            {
+              "id": "c",
+              "text": "The probability of staying in state $i$; it equals $e^{-v_i \\Delta t}$.",
+              "isCorrect": false,
+              "trapNote": "$e^{-v_i \\Delta t} = 1 - v_i \\Delta t + o(\\Delta t) \\to 1$ as $\\Delta t \\to 0$, so it is $O(1)$, not $o(\\Delta t)$."
+            },
+            {
+              "id": "d",
+              "text": "The exact error $q_{ij}\\Delta t - 1$, which approaches $-1$ as $\\Delta t \\to 0$.",
+              "isCorrect": false,
+              "trapNote": "$o(\\Delta t)$ must vanish faster than $\\Delta t$, i.e. $\\lim_{\\Delta t \\to 0} f(\\Delta t)/\\Delta t = 0$."
+            }
+          ],
+          "explanation": "A function $f(\\Delta t)$ is $o(\\Delta t)$ if $\\lim_{\\Delta t \\to 0} f(\\Delta t)/\\Delta t = 0$. Physically, in a tiny interval $\\Delta t$, $1$ jump has probability proportional to $\\Delta t$, while $2$ or more jumps have probability proportional to $(\\Delta t)^2$ or higher, which goes into the $o(\\Delta t)$ 'trash bin'.",
+          "tags": [
+            "infinitesimal_rates",
+            "o_delta_t"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: In the derivation of $p_{ij}(\\Delta t)$ for $i \\ne j$, multiplying $(v_i \\Delta t + o(\\Delta t))$ by $\\frac{q_{ij}}{v_i}$ cancels $v_i$ and yields $q_{ij}\\Delta t + o(\\Delta t)$ because a constant multiple of $o(\\Delta t)$ is still $o(\\Delta t)$.",
+          "formula": "$$p_{ij}(\\Delta t) = \\bigl(v_i \\Delta t + o(\\Delta t)\\bigr)\\frac{q_{ij}}{v_i} + o(\\Delta t) = q_{ij}\\Delta t + o(\\Delta t)$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Trap: thinking $\\frac{q_{ij}}{v_i} \\cdot o(\\Delta t)$ changes the asymptotic order. Multiplying $o(\\Delta t)$ by any constant or adding two $o(\\Delta t)$ terms remains $o(\\Delta t)$."
+            }
+          ],
+          "explanation": "The probability of at least one jump in $\\Delta t$ is $1 - e^{-v_i \\Delta t} = v_i \\Delta t + o(\\Delta t)$, and clock $j$ wins with probability $q_{ij}/v_i$. Distributing $q_{ij}/v_i$ cancels $v_i$ on the linear term to give $q_{ij}\\Delta t$, while $(q_{ij}/v_i)o(\\Delta t) + o(\\Delta t)$ remains $o(\\Delta t)$.",
+          "tags": [
+            "infinitesimal_rates",
+            "o_delta_t",
+            "competing_clocks"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "Using $P(0) = I$ and $p_{ii}(\\Delta t) = 1 - v_i \\Delta t + o(\\Delta t)$, what is the derivative $p_{ii}'(0)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$q_{ii} = -v_i = \\lim_{\\Delta t \\to 0^+} \\frac{p_{ii}(\\Delta t) - 1}{\\Delta t}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$+v_i = \\lim_{\\Delta t \\to 0^+} \\frac{p_{ii}(\\Delta t)}{\\Delta t}$",
+              "isCorrect": false,
+              "trapNote": "Trap: forgetting to subtract $p_{ii}(0) = 1$ in the derivative definition $(f(\\Delta t) - f(0))/\\Delta t$ and dropping the minus sign."
+            },
+            {
+              "id": "c",
+              "text": "$1 - v_i$, because $p_{ii}(0) = 1$ remains after dividing by $\\Delta t$.",
+              "isCorrect": false,
+              "trapNote": "The $1$ from $p_{ii}(\\Delta t)$ cancels with $-p_{ii}(0) = -1$ before dividing by $\\Delta t$."
+            },
+            {
+              "id": "d",
+              "text": "$0$, because a continuous-time chain cannot have self-transitions.",
+              "isCorrect": false,
+              "trapNote": "Although there are no virtual self-jumps, $p_{ii}(t)$ starts at $1$ and immediately drains downward at initial slope $-v_i \\le 0$."
+            }
+          ],
+          "explanation": "By definition, $p_{ii}'(0) = \\lim_{\\Delta t \\to 0^+} \\frac{p_{ii}(\\Delta t) - p_{ii}(0)}{\\Delta t} = \\lim_{\\Delta t \\to 0^+} \\frac{(1 - v_i\\Delta t + o(\\Delta t)) - 1}{\\Delta t} = -v_i = q_{ii}$. Thus $Q = P'(0)$.",
+          "tags": [
+            "generator_matrix",
+            "infinitesimal_rates"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In an $M/M/1/2$ queue with $\\lambda = 3\\text{/hr}$ and $\\mu = 5\\text{/hr}$, the single-visit mean holding times are $E[\\tau_0] = 20\\text{ min}$, $E[\\tau_1] = 7.5\\text{ min}$, and $E[\\tau_2] = 12\\text{ min}$. Their sum is $39.5\\text{ min}$, not $60\\text{ min}$ ($1\\text{ hour}$). Why don't these mean stay times add up to $1\\text{ hour}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because $E[\\tau_i]$ is the duration of a single visit, not the total time per hour; in 1 hour the chain visits state $i$ an average of $\\pi_i v_i$ times, so $\\sum_i (\\pi_i v_i) E[\\tau_i] = \\sum_i \\pi_i = 1\\text{ hr}$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because the missing $20.5\\text{ minutes}$ are spent in the $o(\\Delta t)$ multi-jump states between transitions.",
+              "isCorrect": false,
+              "trapNote": "Jumps are instantaneous; the chain is always in one of the states $0, 1, 2$ at every instant $t$."
+            },
+            {
+              "id": "c",
+              "text": "Because $M/M/1/2$ is periodic, so the chain spends $20.5\\text{ minutes}$ blocked outside the state space.",
+              "isCorrect": false,
+              "trapNote": "CTMCs are never periodic, and blocked arrivals simply leave without changing the fact that the system is in state $2$."
+            },
+            {
+              "id": "d",
+              "text": "Because $E[\\tau_i]$ should be weighted by $v_i^2$ instead of $1$ to sum to $60\\text{ minutes}$.",
+              "isCorrect": false,
+              "trapNote": "Weighting $E[\\tau_i] = 1/v_i$ by $v_i^2$ gives $v_i$ (rates), not dimensionless time fractions $\\pi_i$."
+            }
+          ],
+          "explanation": "Adding $E[\\tau_0] + E[\\tau_1] + E[\\tau_2]$ would only equal $1\\text{ hour}$ if the system visited each state once per hour. In fact, $E[\\tau_i]$ has units of time and shrinks if you speed up the rates. What sums to $1\\text{ hour}$ is the long-run time spent in each state: $(\\text{visits/hr}) \\times (\\text{mean stay/visit}) = (\\pi_i v_i)(1/v_i) = \\pi_i$, and $\\sum_i \\pi_i = 1$.",
+          "tags": [
+            "holding_times",
+            "equilibrium_distribution",
+            "mm1k"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "Which set of four rules completely characterizes a valid CTMC infinitesimal generator matrix $Q = [q_{ij}]$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$q_{ij} \\ge 0$ for $i \\ne j$; $q_{ii} = -v_i \\le 0$; $\\sum_{j \\in S} q_{ij} = 0$ ($Q\\mathbf{1} = \\mathbf{0}$); and absorbing state $i$ has an all-zero row.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$0 \\le q_{ij} \\le 1$ for $i \\ne j$; $q_{ii} \\ge 0$; $\\sum_{j \\in S} q_{ij} = 1$ ($Q\\mathbf{1} = \\mathbf{1}$); and absorbing state $i$ has $q_{ii} = 1$.",
+              "isCorrect": false,
+              "trapNote": "Trap: those are the rules for a DTMC transition probability matrix $P$, not a CTMC generator matrix $Q$."
+            },
+            {
+              "id": "c",
+              "text": "$q_{ij} \\ge 0$ for $i \\ne j$; $q_{ii} \\le 0$; every column sums to $0$ ($\\mathbf{1}^T Q = \\mathbf{0}^T$); and $q_{ii} = -1$ for absorbing states.",
+              "isCorrect": false,
+              "trapNote": "Rows of $Q$ sum to $0$, not columns; and an absorbing state has $v_i = 0 \\implies q_{ii} = 0$ (all-zero row)."
+            },
+            {
+              "id": "d",
+              "text": "$q_{ij} \\le 0$ for $i \\ne j$; $q_{ii} \\ge 0$; $\\sum_{j \\in S} q_{ij} = 0$; and absorbing states have $q_{ii} = 0$.",
+              "isCorrect": false,
+              "trapNote": "Off-diagonal transition rates $q_{ij}$ are non-negative, while diagonal exit rates $q_{ii} = -v_i$ are non-positive."
+            }
+          ],
+          "explanation": "Since $P(\\Delta t) = I + Q\\Delta t + o(\\Delta t)$ has rows summing to $1$, differentiating at $t=0$ forces every row of $Q$ to sum to $0$ ($Q\\mathbf{1} = \\mathbf{0}$), with off-diagonal rates $q_{ij} \\ge 0$ (can exceed $1$) and diagonal entries $q_{ii} = -v_i = -\\sum_{j \\ne i} q_{ij} \\le 0$.",
+          "tags": [
+            "generator_matrix",
+            "ctmc_foundations"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "short_recall",
+          "prompt": "Write the generator matrix $Q$ for an $M/M/1/2$ queue with arrival rate $\\lambda = 3\\text{/hr}$ and service rate $\\mu = 5\\text{/hr}$ on state space $S = \\{0, 1, 2\\}$.",
+          "answerText": "Q = [[-3, 3, 0], [5, -8, 3], [0, 5, -5]]",
+          "explanation": "From state $0$, only arrivals occur ($q_{01}=3, q_{00}=-3$). From state $1$, departures ($q_{10}=5$) and arrivals ($q_{12}=3$) give $q_{11}=-(5+3)=-8$. From state $2$, arrivals are blocked and departures ($q_{21}=5$) give $q_{22}=-5$.",
+          "tags": [
+            "generator_matrix",
+            "mm1k",
+            "rate_diagrams"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "concept_mcq",
+          "prompt": "In the continuous-time Chapman–Kolmogorov equation $p_{ij}(t+s) = \\sum_{k \\in S} p_{ik}(t) p_{kj}(s)$, why is it valid to use a discrete summation $\\sum_{k \\in S}$ instead of an integral $\\int (\\cdots)\\,dk$ even though time is continuous and uncountable?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because the sum is over the state space $S$ at a fixed intermediate time $t$, and in a CTMC $S$ is still discrete (countable).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because time $t$ in a CTMC is actually discretized into tiny steps of size $\\Delta t$.",
+              "isCorrect": false,
+              "trapNote": "Time $t \\in [0, \\infty)$ is genuinely continuous; $\\Delta t$ is only used as a limit tool to take derivatives."
+            },
+            {
+              "id": "c",
+              "text": "Because $\\sum_{k \\in S}$ is shorthand for a Lebesgue integral over $[0, t]$.",
+              "isCorrect": false,
+              "trapNote": "We freeze the clock at the single instant $t$ and sum over all possible states $k \\in S$, not over time."
+            },
+            {
+              "id": "d",
+              "text": "Because a CTMC can only have finitely many states in $S$.",
+              "isCorrect": false,
+              "trapNote": "$S$ can be countably infinite (like $\\{0, 1, 2, \\dots\\}$); $\\sum_{k=0}^\\infty$ is still a countable sum, not an integral."
+            }
+          ],
+          "explanation": "In Kleinrock's 4-way classification, a CTMC has continuous time ($t \\in [0, \\infty)$) but a discrete (countable) state space $S = \\{0, 1, 2, \\dots\\}$. Freezing the clock at instant $t$, the system must occupy one countable state $k \\in S$. (An integral over $S$ only appears for continuous-state Markov processes like virtual waiting time $U(t)$.)",
+          "tags": [
+            "chapman_kolmogorov",
+            "ctmc_foundations"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "How are the Kolmogorov Forward and Backward differential equations derived from $P(t+s) = P(t)P(s)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Splitting at the end $P(t+\\Delta t) = P(t)P(\\Delta t)$ gives the Forward ODE $\\frac{d}{dt}P(t) = P(t)Q$; splitting at the start $P(\\Delta t+t) = P(\\Delta t)P(t)$ gives the Backward ODE $\\frac{d}{dt}P(t) = QP(t)$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Splitting at the end gives $\\frac{d}{dt}P(t) = QP(t)$ (Forward), and splitting at the start gives $\\frac{d}{dt}P(t) = P(t)Q$ (Backward).",
+              "isCorrect": false,
+              "trapNote": "Trap: swapping $P(t)Q$ and $QP(t)$. Putting $P(\\Delta t) = I + Q\\Delta t + o(\\Delta t)$ on the right puts $Q$ on the right ($P(t)Q$)."
+            },
+            {
+              "id": "c",
+              "text": "Both Forward and Backward equations yield $\\frac{d}{dt}P(t) = P(t)Q$ because $P(t)$ and $Q$ always commute.",
+              "isCorrect": false,
+              "trapNote": "In general $P(t)Q = QP(t)$ holds for regular CTMCs, but their derivations condition on different ends of the interval and yield different componentwise equations."
+            },
+            {
+              "id": "d",
+              "text": "Forward equations differentiate with respect to $s$ at $s=t$, yielding $\\frac{d}{dt}P(t) = P(t)(Q - I)$.",
+              "isCorrect": false,
+              "trapNote": "Because $P(0) = I$, subtracting $P(t)$ from $P(t)(I + Q\\Delta t)$ cancels $I$, leaving $P(t)Q$, not $P(t)(Q-I)$."
+            }
+          ],
+          "explanation": "Writing $P(t+\\Delta t) = P(t)P(\\Delta t) = P(t)(I + Q\\Delta t + o(\\Delta t))$ and taking $\\Delta t \\to 0^+$ gives the Forward equation $P'(t) = P(t)Q$. Writing $P(\\Delta t+t) = P(\\Delta t)P(t)$ gives the Backward equation $P'(t) = QP(t)$.",
+          "tags": [
+            "kolmogorov_equations",
+            "chapman_kolmogorov"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "strategy_mcq",
+          "prompt": "When analyzing a CTMC, when should you reach for the Kolmogorov Forward equations ($P'(t) = P(t)Q$) versus the Kolmogorov Backward equations ($P'(t) = QP(t)$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use Forward equations to find unconditional state probabilities $\\pi(t)$ and equilibrium $\\pi$; use Backward equations to find first-passage times and absorption probabilities by conditioning on the first jump out of $i$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Use Forward equations only for absorbing chains, and Backward equations only for irreducible ergodic chains.",
+              "isCorrect": false,
+              "trapNote": "It is the opposite: Forward equations drive $\\pi'(t) = \\pi(t)Q \\implies \\pi Q = 0$, whereas Backward equations condition on the initial state $i$ for hitting/absorption problems."
+            },
+            {
+              "id": "c",
+              "text": "Use Forward equations when $t > 0$ and Backward equations when $t < 0$.",
+              "isCorrect": false,
+              "trapNote": "CTMC transition matrices $P(t)$ are defined for forward elapsed time $t \\ge 0$; 'Forward' and 'Backward' refer to which end of $[0, t]$ receives the $\\Delta t$ step."
+            },
+            {
+              "id": "d",
+              "text": "Use Backward equations whenever $Q$ has negative diagonal entries, and Forward equations otherwise.",
+              "isCorrect": false,
+              "trapNote": "Every non-trivial CTMC generator $Q$ has negative diagonal entries."
+            }
+          ],
+          "explanation": "Forward equations fix the initial state $i$ and track probability flow into destination $j$, giving $\\pi'(t) = \\pi(t)Q$. Backward equations fix the target $j$ and condition on the first jump out of initial state $i$, making them the standard tool for absorption and first-passage problems.",
+          "tags": [
+            "kolmogorov_equations",
+            "strategy"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q13",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "Taking the Laplace transform $P^*(s) = \\int_0^\\infty e^{-st} P(t)\\,dt$ of the Kolmogorov Forward equation $\\frac{d}{dt}P(t) = P(t)Q$ with $P(0) = I$, what is the exact expression for $P^*(s)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$P^*(s) = (sI - Q)^{-1}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$P^*(s) = (sI + Q)^{-1}$",
+              "isCorrect": false,
+              "trapNote": "Sign trap! Since $\\mathcal{L}\\{P'(t)\\} = sP^*(s) - P(0) = P^*(s)Q$, moving $P^*(s)Q$ to the left puts a MINUS sign on $Q$: $P^*(s)(sI - Q) = I$."
+            },
+            {
+              "id": "c",
+              "text": "$P^*(s) = (I - sQ)^{-1}$",
+              "isCorrect": false,
+              "trapNote": "Trap: confusing the CTMC Laplace transform $(sI - Q)^{-1}$ with the DTMC $z$-transform $(I - zP)^{-1}$."
+            },
+            {
+              "id": "d",
+              "text": "$P^*(s) = (Q - sI)^{-1}$",
+              "isCorrect": false,
+              "trapNote": "That has the wrong sign: $sP^*(s) - I = P^*(s)Q \\implies P^*(s)(Q - sI) = -I$."
+            }
+          ],
+          "explanation": "Using $\\mathcal{L}\\{P'(t)\\} = sP^*(s) - P(0)$ with $P(0) = I$, the ODE $P'(t) = P(t)Q$ becomes $sP^*(s) - I = P^*(s)Q$, so $P^*(s)(sI - Q) = I$ and $P^*(s) = (sI - Q)^{-1}$.",
+          "tags": [
+            "laplace_transform",
+            "transient_analysis",
+            "kolmogorov_equations"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q14",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: For a finite ergodic CTMC whose generator $Q$ has distinct eigenvalues $\\lambda_1, \\dots, \\lambda_N$, the steady-state eigenvalue is $\\lambda_1 = 0$ and all remaining eigenvalues satisfy $\\text{Re}(\\lambda_m) < 0$.",
+          "formula": "$$p_{ij}(t) = \\pi_j + \\sum_{m=2}^N \\alpha_m e^{\\lambda_m t}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Trap: mixing up DTMC eigenvalues ($\\lambda_1 = 1$, $|\\lambda_m| < 1$) with CTMC generator eigenvalues ($\\lambda_1 = 0$, $\\text{Re}(\\lambda_m) < 0$)."
+            }
+          ],
+          "explanation": "Because $Q\\mathbf{1} = \\mathbf{0}$, $\\lambda_1 = 0$ is always an eigenvalue of $Q$ (corresponding to the constant steady-state term $\\pi_j e^{0\\cdot t} = \\pi_j$). For an ergodic CTMC, all transient modes $e^{\\lambda_m t}$ must decay to $0$ as $t \\to \\infty$, requiring $\\text{Re}(\\lambda_m) < 0$.",
+          "tags": [
+            "eigenvalues",
+            "undetermined_coefficients",
+            "transient_analysis"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q15",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "A 2-state server fails at rate $\\lambda = 2\\text{/hr}$ ($0 \\to 1$) and is repaired at rate $\\mu = 3\\text{/hr}$ ($1 \\to 0$). Starting in state $0$ at $t=0$, what is $p_{00}(t)$ for all $t \\ge 0$?",
+          "formula": "$$Q = \\begin{pmatrix} -2 & 2 \\\\ 3 & -3 \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$p_{00}(t) = 0.6 + 0.4 e^{-5t}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$p_{00}(t) = 0.4 + 0.6 e^{-5t}$",
+              "isCorrect": false,
+              "trapNote": "Trap: swapping $\\pi_0 = \\frac{\\mu}{\\lambda+\\mu} = 0.6$ with $\\pi_1 = 0.4$."
+            },
+            {
+              "id": "c",
+              "text": "$p_{00}(t) = 0.6 + 0.4 e^{-t}$",
+              "isCorrect": false,
+              "trapNote": "By the trace identity, $\\lambda_1 + \\lambda_2 = \\text{tr}(Q) = -2 + (-3) = -5$, so $\\lambda_2 = -5$, not $-1$."
+            },
+            {
+              "id": "d",
+              "text": "$p_{00}(t) = 0.6 - 0.4 e^{-5t}$",
+              "isCorrect": false,
+              "trapNote": "Checking $t=0$ gives $0.6 - 0.4 = 0.2 \\ne 1 = p_{00}(0)$."
+            }
+          ],
+          "explanation": "Since $\\lambda_1 = 0$ and $\\text{tr}(Q) = -5$, we get $\\lambda_2 = -5$. Steady state gives $2\\pi_0 = 3\\pi_1 \\implies \\pi_0 = 3/5 = 0.6$. Using $p_{00}(t) = 0.6 + \\alpha_2 e^{-5t}$ and $p_{00}(0) = 1$ yields $\\alpha_2 = 0.4$, so $p_{00}(t) = 0.6 + 0.4e^{-5t}$. (Check: $p_{00}'(0) = -2 = q_{00}$.)",
+          "tags": [
+            "undetermined_coefficients",
+            "transient_analysis",
+            "eigenvalues"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q16",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "In spectral decomposition $P(t) = V e^{\\Lambda t} V^{-1}$ for a diagonalizable generator $Q = V \\Lambda V^{-1}$ with $\\lambda_1 = 0$ and $v_1 = \\mathbf{1}$, what is Row 1 of $V^{-1}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The stationary distribution $\\pi = (\\pi_0, \\pi_1, \\dots, \\pi_{N-1})$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "The all-ones row vector $(1, 1, \\dots, 1)$.",
+              "isCorrect": false,
+              "trapNote": "Column 1 of $V$ is $\\mathbf{1}$, whereas Row 1 of $V^{-1}$ is the normalized left eigenvector $\\pi$ for $\\lambda_1 = 0$."
+            },
+            {
+              "id": "c",
+              "text": "The vector of exit rates $(v_0, v_1, \\dots, v_{N-1})$.",
+              "isCorrect": false,
+              "trapNote": "Row 1 of $V^{-1}$ must satisfy $(\\text{Row } 1) Q = 0 \\cdot (\\text{Row } 1)$ and $(\\text{Row } 1) \\cdot \\mathbf{1} = 1$, which uniquely defines $\\pi$."
+            },
+            {
+              "id": "d",
+              "text": "The zero vector $(0, 0, \\dots, 0)$.",
+              "isCorrect": false,
+              "trapNote": "$V^{-1}$ is invertible, so it cannot have a zero row."
+            }
+          ],
+          "explanation": "Since $Q = V \\Lambda V^{-1} \\implies V^{-1} Q = \\Lambda V^{-1}$, Row 1 of $V^{-1}$ is a left eigenvector of $Q$ for $\\lambda_1 = 0$. Moreover, $V^{-1} V = I$ forces $(\\text{Row } 1 \\text{ of } V^{-1}) \\cdot v_1 = 1$. Since $v_1 = \\mathbf{1}$, Row 1 of $V^{-1}$ sums to $1$ and is therefore $\\pi$.",
+          "tags": [
+            "spectral_decomposition",
+            "eigenvalues",
+            "transient_analysis"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q17",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "strategy_mcq",
+          "prompt": "On an exam, you need ALL entries of $P(t)$ simultaneously for a $3 \\times 3$ generator $Q$ that has a repeated eigenvalue $\\lambda_2 = \\lambda_3 = -4$ and is NOT diagonalizable. Which method should you use?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The Laplace Transform resolvent $P^*(s) = (sI - Q)^{-1}$ with partial fractions.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Spectral decomposition $P(t) = V e^{\\Lambda t} V^{-1}$.",
+              "isCorrect": false,
+              "trapNote": "If $Q$ is not diagonalizable (defective), an invertible eigenvector matrix $V$ does not exist."
+            },
+            {
+              "id": "c",
+              "text": "The simple undetermined-coefficients template $\\pi_j + \\sum_{m=2}^N \\alpha_m e^{\\lambda_m t}$.",
+              "isCorrect": false,
+              "trapNote": "Repeated eigenvalues with defective Jordan blocks introduce $t e^{\\lambda t}$ terms, and solving entry-by-entry is slower when you need the whole matrix."
+            },
+            {
+              "id": "d",
+              "text": "Taking matrix powers $Q^n$ directly.",
+              "isCorrect": false,
+              "trapNote": "$Q^n$ is not $P(n)$; in continuous time $P(t) = e^{Qt}$, not $Q^t$."
+            }
+          ],
+          "explanation": "Undetermined coefficients $\\pi_j + \\sum \\alpha_m e^{\\lambda_m t}$ is fastest for a single entry when eigenvalues are distinct, and spectral decomposition $Ve^{\\Lambda t}V^{-1}$ requires $Q$ to be diagonalizable. When $Q$ has repeated eigenvalues and is non-diagonalizable, the Laplace resolvent $P^*(s) = (sI - Q)^{-1}$ handles repeated poles cleanly.",
+          "tags": [
+            "strategy",
+            "laplace_transform",
+            "spectral_decomposition",
+            "undetermined_coefficients"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q18",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "short_recall",
+          "prompt": "What is the exact physical definition of the explosion time $T_\\infty$ in an infinite-state CTMC?",
+          "answerText": "T_inf = sum_{i=0}^{infty} tau_i, the stopwatch time at which the chain completes infinitely many jumps.",
+          "explanation": "If $T_n = \\tau_0 + \\tau_1 + \\dots + \\tau_{n-1}$ is the stopwatch time of the $n$-th jump, then $T_\\infty = \\sum_{i=0}^\\infty \\tau_i$ is the total elapsed time to take infinitely many jumps. If $T_\\infty < \\infty$, the chain explodes to $\\infty$ in finite time.",
+          "tags": [
+            "explosion",
+            "regularity",
+            "infinite_state_ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q19",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_mcq",
+          "prompt": "Consider a pure-birth CTMC on $S = \\{0, 1, 2, \\dots\\}$ with birth rates $v_i = (i+1)^2$. What is $E[T_\\infty]$ and is this chain regular?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$E[T_\\infty] = \\sum_{i=0}^\\infty \\frac{1}{(i+1)^2} = \\frac{\\pi^2}{6} \\approx 1.645 < \\infty$; the chain is NOT regular (it explodes).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$E[T_\\infty] = \\infty$; the chain is regular because $v_i$ is finite for every state $i$.",
+              "isCorrect": false,
+              "trapNote": "Even though each individual $v_i < \\infty$, the sum of mean holding times $\\sum 1/(i+1)^2$ converges to $\\pi^2/6 < \\infty$, causing finite-time explosion."
+            },
+            {
+              "id": "c",
+              "text": "$E[T_\\infty] = \\sum_{i=0}^\\infty (i+1)^2 = \\infty$; the chain is regular.",
+              "isCorrect": false,
+              "trapNote": "Trap: summing the rates $v_i$ instead of the mean holding times $E[\\tau_i] = 1/v_i$."
+            },
+            {
+              "id": "d",
+              "text": "$E[T_\\infty] = 1$; the chain is regular because it only jumps $+1$ at a time.",
+              "isCorrect": false,
+              "trapNote": "Jumping $+1$ at a time does not prevent explosion if the jump rates accelerate super-linearly like $(i+1)^2$."
+            }
+          ],
+          "explanation": "Since $\\tau_i \\sim \\text{Exp}((i+1)^2)$, $E[\\tau_i] = 1/(i+1)^2$. Summing gives $E[T_\\infty] = \\sum_{i=0}^\\infty 1/(i+1)^2 = \\pi^2/6 < \\infty$. Because $T_\\infty < \\infty$ with probability $1$, the chain makes infinitely many jumps in finite time and is non-regular.",
+          "tags": [
+            "explosion",
+            "regularity",
+            "infinite_state_ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q20",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "concept_mcq",
+          "prompt": "Why does an $M/M/\\infty$ queue (with arrival rate $\\lambda$ and $i$ busy servers giving total exit rate $v_i = \\lambda + i\\mu$) NOT explode, even though $v_i \\to \\infty$ as $i \\to \\infty$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because $v_i$ grows at most linearly ($v_i \\le c(i+1)$), so $\\sum_{i=0}^\\infty \\frac{1}{v_i} = \\infty$ like the harmonic series.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because $M/M/\\infty$ has a finite state space $S$.",
+              "isCorrect": false,
+              "trapNote": "$M/M/\\infty$ has countably infinite state space $S = \\{0, 1, 2, \\dots\\}$."
+            },
+            {
+              "id": "c",
+              "text": "Because $v_i$ is uniformly bounded above by a constant $M < \\infty$.",
+              "isCorrect": false,
+              "trapNote": "$v_i = \\lambda + i\\mu$ is unbounded as $i \\to \\infty$."
+            },
+            {
+              "id": "d",
+              "text": "Because deaths are impossible once $i$ gets large.",
+              "isCorrect": false,
+              "trapNote": "Deaths actually speed up as $i$ grows ($i\\mu$), and even a pure-birth chain with linear rates $v_i = c(i+1)$ is regular because $\\sum 1/(i+1) = \\infty$."
+            }
+          ],
+          "explanation": "Three easy checks guarantee regularity: (1) finite $S$, (2) uniformly bounded $v_i \\le M$, or (3) at-most-linear growth $v_i \\le c(i+1)$, where the harmonic divergence $\\sum 1/(i+1) = \\infty$ prevents $T_\\infty < \\infty$.",
+          "tags": [
+            "regularity",
+            "explosion",
+            "infinite_state_ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q21",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "formula_tf",
+          "prompt": "True or False: Only regular CTMCs (those that make finitely many jumps in every finite interval $[0, t]$ with probability $1$) have a unique transition matrix $P(t)$ determined by $Q$.",
+          "formula": "$$P(T_\\infty = \\infty) = 1 \\iff \\text{unique } P(t) = e^{Qt}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "If explosion occurs ($T_\\infty < \\infty$), $X(t)$ is undefined for $t \\ge T_\\infty$ unless you specify a post-explosion restart rule, so $Q$ alone does not uniquely determine $P(t)$."
+            }
+          ],
+          "explanation": "When $T_\\infty < \\infty$, the chain reaches $\\infty$ in finite time, leaving $X(t)$ undefined for $t \\ge T_\\infty$ unless extra boundary conditions are imposed. Thus regularity is required for $Q$ to uniquely determine $P(t)$.",
+          "tags": [
+            "regularity",
+            "explosion",
+            "generator_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q22",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "grand_idea_recall",
+          "prompt": "State the grand structural bridge between a DTMC's one-step matrix $P$ and a CTMC's generator matrix $Q$ across infinitesimal behavior, differential equations, transforms, and eigenvalues.",
+          "answerText": "Q plays the exact algebraic role of P - I: P(Delta t) = I + Q Delta t + o(Delta t), P'(t) = P(t)Q gives P(t) = e^{Qt}, P*(s) = (sI - Q)^{-1} replaces (I - zP)^{-1}, and steady-state eigenvalue lambda_1 = 0 replaces lambda_1 = 1.",
+          "grandIdea": "In continuous time, the infinitesimal generator $Q = P'(0)$ replaces $P - I$: rows sum to $0$, $P(t) = e^{Qt}$ solves $P'(t) = P(t)Q$, $(sI - Q)^{-1}$ is the Laplace resolvent, and steady state corresponds to eigenvalue $\\lambda_1 = 0$ with transient decay $e^{\\lambda_m t}$ ($\\text{Re}(\\lambda_m) < 0$).",
+          "explanation": "Every discrete-time formula using $P - I$, $P^n$, $(I - zP)^{-1}$, and $\\lambda_1 = 1$ maps directly to $Q$, $e^{Qt}$, $(sI - Q)^{-1}$, and $\\lambda_1 = 0$ in continuous time.",
+          "tags": [
+            "generator_matrix",
+            "transient_analysis",
+            "kolmogorov_equations"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_a:q23",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_a",
+          "type": "grand_idea_recall",
+          "prompt": "Explain why single-visit mean holding times $E[\\tau_i] = 1/v_i$ do not sum to $1$ hour, and how visit rates connect $E[\\tau_i]$ to the steady-state time fractions $\\pi_i$.",
+          "answerText": "E[tau_i] is the duration of a single visit in time units, not the total time spent per hour. Multiplying visits per hour (pi_i * v_i) by mean stay per visit (1/v_i) gives pi_i, which sums to 1.",
+          "grandIdea": "A state's long-run time fraction $\\pi_i$ equals $(\\text{entries per unit time}) \\times (\\text{mean stay per visit}) = (\\pi_i v_i) \\cdot E[\\tau_i]$; thus $\\sum_i \\pi_i = 1$, whereas $\\sum_i E[\\tau_i]$ has units of time and ignores how often each state is visited.",
+          "explanation": "In a queueing system, middle states are visited much more frequently than boundary states, and scaling all rates by $2$ halves every $E[\\tau_i]$ without changing $\\pi_i$.",
+          "tags": [
+            "holding_times",
+            "equilibrium_distribution"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qt_s2_4_deep_b",
+      "courseId": "queueing_theory",
+      "title": "Sec. 2.4 Deep Dive B: CTMC Embedded Chain R, pi Q=0 & Absorbing",
+      "summary": "Deep dive into the Embedded Discrete-Time Markov Chain R = [r_{ij}], why periodicity vanishes in continuous time, classifying CTMC states via R (including positive vs. null recurrence), solving pi Q = 0 vs. nu = nu R and converting via pi_i proportional to nu_i / v_i, multiplicity of lambda = 0 (1 closed class vs. >= 2 closed classes), detailed and cut-set balance in CTMCs, and absorbing CTMCs via N = -Q_T^{-1}.",
+      "order": 13,
+      "questions": [
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q1",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "Given a CTMC generator matrix $Q = [q_{ij}]$ with exit rates $v_i = -q_{ii}$, how are the entries $r_{ij}$ of the Embedded Markov Chain (EMC) transition matrix $R$ defined?",
+          "options": [
+            {
+              "id": "a",
+              "text": "For non-absorbing $i$ ($v_i > 0$): $r_{ij} = q_{ij}/v_i$ ($j \\ne i$) and $r_{ii} = 0$. For absorbing $i$ ($v_i = 0$): $r_{ii} = 1$ and $r_{ij} = 0$ ($j \\ne i$).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "For all states $i$: $r_{ij} = q_{ij}/v_i$ for $j \\ne i$, and $r_{ii} = 1 - \\sum_{j \\ne i} r_{ij} > 0$.",
+              "isCorrect": false,
+              "trapNote": "Every non-absorbing state in the EMC has $r_{ii} = 0$ because the EMC only records actual jumps to a different state."
+            },
+            {
+              "id": "c",
+              "text": "For non-absorbing $i$: $r_{ij} = q_{ij}$ for $j \\ne i$ and $r_{ii} = 0$.",
+              "isCorrect": false,
+              "trapNote": "Off-diagonal entries $q_{ij}$ are rates (not probabilities) and do not sum to $1$ without dividing by $v_i$."
+            },
+            {
+              "id": "d",
+              "text": "For absorbing $i$ ($v_i = 0$): the entire row $i$ of $R$ is all zeros, just like in $Q$.",
+              "isCorrect": false,
+              "trapNote": "$R$ is a DTMC stochastic matrix, so its rows must sum to $1$; an absorbing row has $r_{ii} = 1$."
+            }
+          ],
+          "explanation": "The EMC $X_n = X(t_n^+)$ tracks the state immediately after the $n$-th jump. For non-absorbing states ($v_i > 0$), $r_{ij} = q_{ij}/v_i$ for $j \\ne i$ and $r_{ii} = 0$. For absorbing states ($v_i = 0$), the chain stays forever so $r_{ii} = 1$.",
+          "tags": [
+            "embedded_markov_chain",
+            "generator_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q2",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "short_recall",
+          "prompt": "Extract the Embedded Markov Chain matrix $R$ for the $M/M/1/2$ queue with generator $Q = [[-3, 3, 0], [5, -8, 3], [0, 5, -5]]$.",
+          "answerText": "R = [[0, 1, 0], [5/8, 0, 3/8], [0, 1, 0]]",
+          "explanation": "Divide each off-diagonal entry in row $i$ by $v_i = -q_{ii}$ ($v_0=3, v_1=8, v_2=5$) and set the diagonal entries $r_{ii} = 0$.",
+          "tags": [
+            "embedded_markov_chain",
+            "mm1k"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q3",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "concept_mcq",
+          "prompt": "In the $M/M/1/2$ queue, the Embedded Markov Chain $R$ has period $d = 2$ (alternating between $\\{0, 2\\}$ and $\\{1\\}$). Why is the CTMC itself NOT periodic?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because continuous Exponential holding times allow $0, 2, 4, \\dots$ jumps to occur inside any positive time $t > 0$, making $p_{ij}(t) > 0$ for all $t > 0$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Because CTMCs allow virtual self-loops $q_{ii} > 0$ that break parity.",
+              "isCorrect": false,
+              "trapNote": "CTMCs do not have virtual self-loops ($r_{ii} = 0$), and $q_{ii} = -v_i \\le 0$."
+            },
+            {
+              "id": "c",
+              "text": "Because the CTMC has period $d = 1$ only when $v_0 = v_1 = v_2$.",
+              "isCorrect": false,
+              "trapNote": "Periodicity vanishes for ANY exit rates $v_i > 0$, regardless of whether they are equal."
+            },
+            {
+              "id": "d",
+              "text": "Because $p_{00}(t)$ still oscillates between $0$ and $1$, but only at integer times $t = 1, 2, 3, \\dots$.",
+              "isCorrect": false,
+              "trapNote": "In continuous time $p_{ij}(t) > 0$ for every $t > 0$ whenever $i$ can reach $j$, and $\\lim_{t \\to \\infty} p_{ij}(t) = \\pi_j$ converges smoothly without parity oscillations."
+            }
+          ],
+          "explanation": "In discrete time, $r_{00}^{(n)} = 0$ for all odd $n$. In continuous time, inside any positive interval $[0, t]$, there is a positive probability of staying in $0$ ($0$ jumps) or making $2, 4, \\dots$ jumps ($0 \\to 1 \\to 0$). Thus $p_{ij}(t) > 0$ for all $t > 0$ whenever $j$ is reachable from $i$, and periodicity disappears.",
+          "tags": [
+            "periodicity",
+            "embedded_markov_chain",
+            "state_classification"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q4",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: Every state-classification property of a CTMC—communicating classes, transience/recurrence, periodicity, and positive vs. null recurrence—is 100% identical to that of its Embedded Markov Chain $R$.",
+          "formula": "$$\\text{CTMC } \\{X(t)\\} \\stackrel{?}{\\equiv} \\text{EMC } R$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": false,
+              "trapNote": "Trap! Communicating classes and transience/recurrence match $R$ 100%, but periodicity vanishes in CTMCs, and positive vs. null recurrence does NOT always match $R$ because mean recurrence time depends on holding times $1/v_k$."
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": true
+            }
+          ],
+          "explanation": "Reachability, communicating classes, irreducibility, and transience vs. recurrence match $R$ 100%. However, periodicity disappears in continuous time, and positive vs. null recurrence can differ from $R$ in infinite-state chains because mean return time $\\bar{T}_{ii}$ depends on the holding times $1/v_k$ at each visited state.",
+          "tags": [
+            "state_classification",
+            "embedded_markov_chain",
+            "periodicity"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q5",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Suppose an infinite-state CTMC has a null recurrent Embedded Markov Chain $R$ (so the expected number of jumps to return to state $0$ is infinite), yet the CTMC's exit rates $v_k$ grow fast enough that $\\sum_k \\nu_k / v_k < \\infty$. What does this imply?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The CTMC can be positive recurrent even though its EMC $R$ is null recurrent.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "The CTMC must also be null recurrent because recurrence type always matches $R$.",
+              "isCorrect": false,
+              "trapNote": "Recurrence (vs. transience) always matches $R$, but positive vs. null recurrence depends on clock time, not just jump count."
+            },
+            {
+              "id": "c",
+              "text": "The CTMC is transient because $\\sum_k \\nu_k / v_k$ is finite.",
+              "isCorrect": false,
+              "trapNote": "Convergence of $\\sum_k \\nu_k / v_k < \\infty$ is precisely what allows normalization to a proper CTMC stationary distribution $\\pi$, i.e., positive recurrence."
+            },
+            {
+              "id": "d",
+              "text": "The CTMC is periodic with period $d = 2$.",
+              "isCorrect": false,
+              "trapNote": "CTMCs are never periodic."
+            }
+          ],
+          "explanation": "Positive vs. null recurrence in a CTMC depends on the mean clock time $\\bar{T}_{ii}$ between returns, which combines the number of steps in $R$ with the holding times $1/v_k$. Thus positive/null recurrence does not always match $R$. (For finite irreducible CTMCs, all states are automatically positive recurrent.)",
+          "tags": [
+            "state_classification",
+            "embedded_markov_chain",
+            "infinite_state_ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q6",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "Setting $\\frac{d}{dt}\\pi(t) = 0$ in the Kolmogorov Forward equation $\\frac{d}{dt}\\pi(t) = \\pi(t)Q$ yields the global balance equations $\\pi Q = \\mathbf{0}$. What is the componentwise 'Rate Out = Rate In' form for state $j$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$v_j \\pi_j = \\sum_{k \\ne j} \\pi_k q_{kj}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$v_j \\pi_j = \\sum_{k \\ne j} \\pi_j q_{jk}$",
+              "isCorrect": false,
+              "trapNote": "That just writes $v_j \\pi_j = \\pi_j \\sum_{k \\ne j} q_{jk} = \\pi_j v_j$, a tautology that ignores incoming flow from $k \\ne j$."
+            },
+            {
+              "id": "c",
+              "text": "$\\pi_j = \\sum_{k \\ne j} \\pi_k q_{kj}$",
+              "isCorrect": false,
+              "trapNote": "Trap: forgetting the exit rate $v_j = -q_{jj}$ multiplying $\\pi_j$ on the left-hand side."
+            },
+            {
+              "id": "d",
+              "text": "$v_j \\pi_j = \\sum_{k \\ne j} \\pi_k q_{jk}$",
+              "isCorrect": false,
+              "trapNote": "Trap: using outgoing rates $q_{jk}$ instead of incoming rates $q_{kj}$ on the right-hand side."
+            }
+          ],
+          "explanation": "Expanding column $j$ of $\\pi Q = \\mathbf{0}$ gives $\\pi_j q_{jj} + \\sum_{k \\ne j} \\pi_k q_{kj} = 0$. Substituting $q_{jj} = -v_j$ yields $v_j \\pi_j = \\sum_{k \\ne j} \\pi_k q_{kj}$, meaning total probability flow OUT of $j$ equals total probability flow INTO $j$.",
+          "tags": [
+            "equilibrium_distribution",
+            "kolmogorov_equations"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q7",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "concept_mcq",
+          "prompt": "What is the exact physical distinction between $\\nu_j$ (from $\\nu R = \\nu$) and $\\pi_j$ (from $\\pi Q = \\mathbf{0}$)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\nu_j$ is the long-run fraction of state JUMPS that land in state $j$, whereas $\\pi_j$ is the long-run fraction of CLOCK TIME spent in state $j$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\nu_j$ is the transient probability at $t=0$, whereas $\\pi_j$ is the steady-state probability as $t \\to \\infty$.",
+              "isCorrect": false,
+              "trapNote": "Both $\\nu$ and $\\pi$ are steady-state (equilibrium) distributions—one for the discrete jump chain $R$, the other for the continuous-time chain."
+            },
+            {
+              "id": "c",
+              "text": "$\\nu_j$ is always equal to $\\pi_j$ whenever the CTMC is irreducible.",
+              "isCorrect": false,
+              "trapNote": "$\\nu_j = \\pi_j$ only if all exit rates $v_k$ are identical; otherwise states with smaller $v_j$ hold the chain longer per visit."
+            },
+            {
+              "id": "d",
+              "text": "$\\nu_j$ is the long-run fraction of clock time in state $j$, whereas $\\pi_j$ is the fraction of jumps into $j$.",
+              "isCorrect": false,
+              "trapNote": "Trap: swapping $\\nu$ and $\\pi$."
+            }
+          ],
+          "explanation": "The EMC $R$ counts jumps without a clock, so $\\nu_j$ is the proportion of jumps that enter state $j$. The CTMC tracks continuous time, so $\\pi_j$ is the proportion of clock time spent in state $j$.",
+          "tags": [
+            "embedded_markov_chain",
+            "equilibrium_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q8",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "How do you convert the EMC stationary distribution $\\nu = (\\nu_0, \\nu_1, \\dots)$ into the CTMC stationary distribution $\\pi = (\\pi_0, \\pi_1, \\dots)$, where $v_j = -q_{jj}$ is the exit rate from state $j$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\pi_i = \\frac{\\nu_i / v_i}{\\sum_{k \\in S} (\\nu_k / v_k)}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\pi_i = \\frac{\\nu_i v_i}{\\sum_{k \\in S} (\\nu_k v_k)}$",
+              "isCorrect": false,
+              "trapNote": "Trap: multiplying by $v_i$ instead of dividing by $v_i$. A larger exit rate $v_i$ means a SHORTER mean holding time $1/v_i$, so $\\pi_i$ is proportional to $\\nu_i / v_i$."
+            },
+            {
+              "id": "c",
+              "text": "$\\pi_i = \\frac{\\nu_i}{v_i}$ without normalization.",
+              "isCorrect": false,
+              "trapNote": "Without dividing by $\\sum_k (\\nu_k / v_k)$, the entries $\\nu_i / v_i$ have units of time and do not sum to $1$."
+            },
+            {
+              "id": "d",
+              "text": "$\\pi_i = \\frac{\\nu_i + v_i}{\\sum_{k \\in S} (\\nu_k + v_k)}$",
+              "isCorrect": false,
+              "trapNote": "Time spent in state $i$ is proportional to (visit fraction) $\\times$ (mean stay $1/v_i$), not a sum."
+            }
+          ],
+          "explanation": "Each visit to state $i$ lasts on average $E[\\tau_i] = 1/v_i$ time units. Weighting the jump fraction $\\nu_i$ by $1/v_i$ and normalizing gives $\\pi_i = \\frac{\\nu_i/v_i}{\\sum_k (\\nu_k/v_k)}$. Conversely, $\\nu_i = \\frac{\\pi_i v_i}{\\sum_k (\\pi_k v_k)}$.",
+          "tags": [
+            "embedded_markov_chain",
+            "equilibrium_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q9",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "In the $M/M/1/2$ queue ($\\lambda=3, \\mu=5$), the EMC stationary distribution is $\\nu = (\\frac{5}{16}, \\frac{8}{16}, \\frac{3}{16})$ and exit rates are $(v_0, v_1, v_2) = (3, 8, 5)$. What is $\\pi$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\pi = \\left(\\frac{25}{49}, \\frac{15}{49}, \\frac{9}{49}\\right)$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\pi = \\left(\\frac{5}{16}, \\frac{8}{16}, \\frac{3}{16}\\right)$",
+              "isCorrect": false,
+              "trapNote": "That is $\\nu$ (jump fractions), not $\\pi$ (clock-time fractions)."
+            },
+            {
+              "id": "c",
+              "text": "$\\pi = \\left(\\frac{15}{94}, \\frac{64}{94}, \\frac{15}{94}\\right)$",
+              "isCorrect": false,
+              "trapNote": "Trap: multiplying $\\nu_i$ by $v_i$ instead of dividing by $v_i$."
+            },
+            {
+              "id": "d",
+              "text": "$\\pi = \\left(\\frac{9}{49}, \\frac{15}{49}, \\frac{25}{49}\\right)$",
+              "isCorrect": false,
+              "trapNote": "That reverses $\\pi_0$ and $\\pi_2$; since $\\mu > \\lambda$, the queue spends the most time in state $0$."
+            }
+          ],
+          "explanation": "Divide each $\\nu_i$ by $v_i$: $(\\frac{5/16}{3}, \\frac{8/16}{8}, \\frac{3/16}{5}) = (\\frac{5}{48}, \\frac{1}{16}, \\frac{3}{80}) = \\frac{1}{240}(25, 15, 9)$. Normalizing by $25+15+9 = 49$ gives $\\pi = (\\frac{25}{49}, \\frac{15}{49}, \\frac{9}{49})$.",
+          "tags": [
+            "embedded_markov_chain",
+            "equilibrium_distribution",
+            "mm1k"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q10",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: For a regular, irreducible, positive-recurrent CTMC, $\\lim_{t \\to \\infty} p_{ij}(t) = \\pi_j$ holds for every starting state $i$ WITHOUT requiring any aperiodicity condition.",
+          "formula": "$$\\lim_{t \\to \\infty} p_{ij}(t) = \\pi_j \\quad \\forall i, j \\in S$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Trap: importing the DTMC aperiodicity requirement into CTMCs. Periodicity does not exist in continuous time, so no aperiodicity condition is needed."
+            }
+          ],
+          "explanation": "In DTMCs, ergodicity requires irreducibility, positive recurrence, and aperiodicity. In CTMCs, continuous holding times eliminate periodicity completely, so regular + irreducible + positive recurrent guarantees $\\lim_{t \\to \\infty} p_{ij}(t) = \\pi_j$ for all $i, j$.",
+          "tags": [
+            "limiting_distribution",
+            "periodicity",
+            "equilibrium_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q11",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "concept_mcq",
+          "prompt": "Consider two reducible finite CTMCs: Chain A has 1 transient class and 1 closed recurrent class, while Chain B has 2 disjoint closed recurrent classes. How does the multiplicity of eigenvalue $\\lambda = 0$ in $Q$ govern $\\pi Q = \\mathbf{0}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Chain A has $\\lambda = 0$ with multiplicity $1$ (unique $\\pi$, with $0$ on transient states); Chain B has $\\lambda = 0$ with multiplicity $2$ (infinitely many $\\pi = w_1 \\pi^{(1)} + w_2 \\pi^{(2)}$).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Both Chain A and Chain B have infinitely many stationary distributions because both are reducible.",
+              "isCorrect": false,
+              "trapNote": "Trap: thinking reducibility alone creates multiple stationary distributions. Transient states eventually drain into the single closed class in Chain A, leaving a unique $\\pi$."
+            },
+            {
+              "id": "c",
+              "text": "Chain A has no stationary distribution because transient states have $\\pi_i = 0$.",
+              "isCorrect": false,
+              "trapNote": "Setting $\\pi_i = 0$ on transient states and placing the closed class's stationary vector on the closed class gives a valid unique $\\pi$."
+            },
+            {
+              "id": "d",
+              "text": "Chain A has $\\lambda = 0$ with multiplicity $2$ (one for the transient class, one for the closed class).",
+              "isCorrect": false,
+              "trapNote": "Only closed classes contribute to the multiplicity of $\\lambda = 0$."
+            }
+          ],
+          "explanation": "The multiplicity of $\\lambda = 0$ in $Q$ equals the number of disjoint closed communicating classes. With 1 closed class (even alongside transient states), $\\lambda = 0$ has multiplicity $1$ and $\\pi$ is unique. With $k \\ge 2$ closed classes, there are $k$ independent stationary vectors and infinitely many convex combinations.",
+          "tags": [
+            "eigenvalues",
+            "equilibrium_distribution",
+            "state_classification"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q12",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "What is the continuous-time Detailed Balance equation for time-reversibility between two states $i \\ne j$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\pi_i q_{ij} = \\pi_j q_{ji}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\pi_i v_i = \\pi_j v_j$",
+              "isCorrect": false,
+              "trapNote": "That equates total exit flux of $i$ and $j$, which is false in general and ignores the pairwise rates $q_{ij}$ and $q_{ji}$."
+            },
+            {
+              "id": "c",
+              "text": "$q_{ij} = q_{ji}$",
+              "isCorrect": false,
+              "trapNote": "Detailed balance equates probability flux $\\pi_i q_{ij}$ and $\\pi_j q_{ji}$, not the raw transition rates."
+            },
+            {
+              "id": "d",
+              "text": "$\\pi_i q_{ji} = \\pi_j q_{ij}$",
+              "isCorrect": false,
+              "trapNote": "Trap: reversing the indices on $q$."
+            }
+          ],
+          "explanation": "A CTMC is time-reversible if the equilibrium probability flux from $i$ to $j$ equals the equilibrium flux from $j$ to $i$ for every pair $i \\ne j$: $\\pi_i q_{ij} = \\pi_j q_{ji}$.",
+          "tags": [
+            "equilibrium_distribution",
+            "detailed_balance"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q13",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "For any partition of the CTMC state space $S$ into a subset $A$ and its complement $A^c$, what does Cut-Set (Level-Crossing) Balance state in equilibrium?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$\\sum_{i \\in A} \\sum_{j \\in A^c} \\pi_i q_{ij} = \\sum_{j \\in A^c} \\sum_{i \\in A} \\pi_j q_{ji}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$\\sum_{i \\in A} \\sum_{j \\in A^c} q_{ij} = \\sum_{j \\in A^c} \\sum_{i \\in A} q_{ji}$",
+              "isCorrect": false,
+              "trapNote": "Raw rates do not balance across a cut; probability fluxes $\\pi_i q_{ij}$ do."
+            },
+            {
+              "id": "c",
+              "text": "$\\sum_{i \\in A} \\pi_i = \\sum_{j \\in A^c} \\pi_j$",
+              "isCorrect": false,
+              "trapNote": "The total probability in $A$ need not equal $0.5$; it is the flow crossing the boundary between $A$ and $A^c$ that balances."
+            },
+            {
+              "id": "d",
+              "text": "$\\sum_{i \\in A} \\pi_i q_{ii} = \\sum_{j \\in A^c} \\pi_j q_{jj}$",
+              "isCorrect": false,
+              "trapNote": "Diagonal entries $q_{ii}$ include transitions internal to $A$ as well as transitions to $A^c$."
+            }
+          ],
+          "explanation": "Summing the global balance equations $\\pi_i v_i = \\sum_{k \\ne i} \\pi_k q_{ki}$ over all $i \\in A$ cancels all internal transitions within $A$, leaving total flux from $A$ to $A^c$ equal to total flux from $A^c$ to $A$.",
+          "tags": [
+            "equilibrium_distribution",
+            "cut_set_balance"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q14",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "When ordering $a$ absorbing states first and $t$ transient states second, what is the canonical block form of an absorbing CTMC's generator matrix $Q$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$Q = \\begin{pmatrix} \\mathbf{0} & \\mathbf{0} \\\\ R_Q & Q_T \\end{pmatrix}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$Q = \\begin{pmatrix} I & \\mathbf{0} \\\\ R_Q & Q_T \\end{pmatrix}$",
+              "isCorrect": false,
+              "trapNote": "Trap: in a DTMC canonical form the top-left block is $I$, whereas in a CTMC generator $Q$, absorbing rows are all zeros ($\\mathbf{0}$)."
+            },
+            {
+              "id": "c",
+              "text": "$Q = \\begin{pmatrix} \\mathbf{0} & R_Q \\\\ \\mathbf{0} & Q_T \\end{pmatrix}$",
+              "isCorrect": false,
+              "trapNote": "Absorbing states cannot transition to transient states, so the top-right block must be $\\mathbf{0}$; $R_Q$ holds transient-to-absorbing rates in the bottom-left."
+            },
+            {
+              "id": "d",
+              "text": "$Q = \\begin{pmatrix} \\mathbf{0} & \\mathbf{0} \\\\ Q_T & R_Q \\end{pmatrix}$",
+              "isCorrect": false,
+              "trapNote": "Columns correspond to destination states: absorbing first ($R_Q$ in col 1), transient second ($Q_T$ in col 2)."
+            }
+          ],
+          "explanation": "With absorbing states ordered first and transient states second, rows $1..a$ are all zeros, bottom-left $R_Q$ ($t \\times a$) holds transient-to-absorbing rates, and bottom-right $Q_T$ ($t \\times t$) holds transient-to-transient rates.",
+          "tags": [
+            "absorbing_ctmc",
+            "generator_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q15",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "For an absorbing CTMC with transient rate submatrix $Q_T$, what is the Fundamental Matrix $N$, and what is the physical meaning of its entry $N_{ij}$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$N = -Q_T^{-1}$; $N_{ij} = \\int_0^\\infty p_{ij}(t)\\,dt$ is the expected total clock time spent in transient state $j$ before absorption, starting from $i$.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$N = (I - Q_T)^{-1}$; $N_{ij}$ is the expected number of visits to transient state $j$ before absorption.",
+              "isCorrect": false,
+              "trapNote": "Trap: $(I - Q_T)^{-1}$ is the DTMC fundamental matrix formula! In a CTMC, $N = -Q_T^{-1}$ and measures clock time, not visit count."
+            },
+            {
+              "id": "c",
+              "text": "$N = Q_T^{-1}$; $N_{ij}$ is the expected total clock time spent in transient state $j$ before absorption.",
+              "isCorrect": false,
+              "trapNote": "Trap: missing the minus sign! Since $Q_T$ has negative diagonal entries, $Q_T^{-1}$ has negative entries, whereas $-Q_T^{-1}$ has non-negative expected times."
+            },
+            {
+              "id": "d",
+              "text": "$N = -Q_T^{-1}$; $N_{ij}$ is the probability of being absorbed into state $j$ starting from $i$.",
+              "isCorrect": false,
+              "trapNote": "Absorption probabilities are given by $B = N R_Q = -Q_T^{-1} R_Q$, not by $N$ alone."
+            }
+          ],
+          "explanation": "Integrating the transient submatrix ODE $P_T'(t) = P_T(t) Q_T$ from $0$ to $\\infty$ gives $-I = (\\int_0^\\infty P_T(t)\\,dt) Q_T$, so $N = \\int_0^\\infty P_T(t)\\,dt = -Q_T^{-1}$. Entry $N_{ij}$ is the expected total clock time spent in $j$ before absorption.",
+          "tags": [
+            "fundamental_matrix",
+            "absorbing_ctmc"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q16",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: Starting from transient state $i$, the eventual absorption probabilities $B_{ik}$ in a CTMC are given by $B = N R_Q = -Q_T^{-1} R_Q$, and they are identical to the absorption probabilities of its Embedded Markov Chain $R$.",
+          "formula": "$$B = N R_Q = -Q_T^{-1} R_Q$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Which absorbing state the chain eventually hits depends only on the sequence of jumps, not on how long each jump took—so $B$ in the CTMC equals $B$ in the EMC $R$."
+            }
+          ],
+          "explanation": "Since $N_{ij}$ is the expected time in $j$ and $R_{Q,jk}$ is the rate of jumping from $j$ to absorbing state $k$, $(NR_Q)_{ik}$ is the probability of absorbing at $k$. Scaling rows of $Q_T$ and $R_Q$ by $1/v_j$ leaves $-Q_T^{-1} R_Q$ unchanged, so it matches the EMC's absorption probabilities.",
+          "tags": [
+            "absorbing_ctmc",
+            "fundamental_matrix",
+            "embedded_markov_chain"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q17",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_mcq",
+          "prompt": "A job starts in Stage 1, advances to Stage 2 at rate $2\\text{/min}$ or fails at rate $1\\text{/min}$. From Stage 2, it succeeds at rate $4\\text{/min}$ or fails at rate $1\\text{/min}$. Starting in Stage 1, what is the expected time to absorption $t_1$ and the probability of eventual Success $B_{1,\\text{Succ}}$?",
+          "formula": "$$Q_T = \\begin{pmatrix} -3 & 2 \\\\ 0 & -5 \\end{pmatrix}, \\quad R_Q = \\begin{pmatrix} 0 & 1 \\\\ 4 & 1 \\end{pmatrix}$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "$t_1 = \\frac{7}{15}\\text{ min}$ and $B_{1,\\text{Succ}} = \\frac{8}{15}$",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "$t_1 = \\frac{1}{3}\\text{ min}$ and $B_{1,\\text{Succ}} = \\frac{2}{3}$",
+              "isCorrect": false,
+              "trapNote": "Trap: $1/3\\text{ min}$ is only the time spent in Stage 1 ($N_{11}$), forgetting $N_{12} = 2/15\\text{ min}$ spent in Stage 2; and $2/3$ is the probability of reaching Stage 2, not succeeding from Stage 2."
+            },
+            {
+              "id": "c",
+              "text": "$t_1 = \\frac{7}{15}\\text{ min}$ and $B_{1,\\text{Succ}} = \\frac{7}{15}$",
+              "isCorrect": false,
+              "trapNote": "$7/15$ is the probability of Failure ($B_{1,\\text{Fail}}$), whereas Success is $8/15$."
+            },
+            {
+              "id": "d",
+              "text": "$t_1 = \\frac{1}{5}\\text{ min}$ and $B_{1,\\text{Succ}} = \\frac{4}{5}$",
+              "isCorrect": false,
+              "trapNote": "Those are the values starting from Stage 2 ($t_2 = 1/5$, $B_{2,\\text{Succ}} = 4/5$), not Stage 1."
+            }
+          ],
+          "explanation": "Inverting $-Q_T = \\begin{pmatrix} 3 & -2 \\\\ 0 & 5 \\end{pmatrix}$ gives $N = \\begin{pmatrix} 1/3 & 2/15 \\\\ 0 & 1/5 \\end{pmatrix}$. Thus $t_1 = 1/3 + 2/15 = 7/15\\text{ min}$, and $B_{1,\\text{Succ}} = (1/3)(0) + (2/15)(4) = 8/15$.",
+          "tags": [
+            "absorbing_ctmc",
+            "fundamental_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q18",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "strategy_mcq",
+          "prompt": "You are given a 2-state-variable CTMC with batch arrivals (jumps $i \\to i+2$ and $i \\to i-1$) and asked to find the steady-state distribution $\\pi$. Which approach is fastest and least error-prone?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use Cut-Set (Level-Crossing) Balance across cuts $A_k = \\{0, 1, \\dots, k\\}$ to relate $\\pi$ across levels.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Assume Detailed Balance $\\pi_i q_{ij} = \\pi_j q_{ji}$ holds and solve pairwise.",
+              "isCorrect": false,
+              "trapNote": "Trap! With batch arrivals ($i \\to i+2$) and single departures ($i \\to i-1$), $q_{i,i+2} > 0$ while $q_{i+2,i} = 0$, so Detailed Balance is violated!"
+            },
+            {
+              "id": "c",
+              "text": "Compute $P(t) = e^{Qt}$ via spectral decomposition and take $t \\to \\infty$.",
+              "isCorrect": false,
+              "trapNote": "Finding all eigenvalues and eigenvectors just to get $\\pi$ is massive overkill."
+            },
+            {
+              "id": "d",
+              "text": "Assume $\\pi_i = \\nu_i$ directly from the Embedded Markov Chain $R$.",
+              "isCorrect": false,
+              "trapNote": "$\\pi_i \\ne \\nu_i$ unless all exit rates $v_i$ are equal."
+            }
+          ],
+          "explanation": "When batch arrivals or multi-step jumps break Detailed Balance ($q_{i,i+2} > 0$ but $q_{i+2,i} = 0$), Cut-Set Balance across $A_k = \\{0, \\dots, k\\}$ remains exact and avoids brute-force Gaussian elimination on $\\pi Q = \\mathbf{0}$.",
+          "tags": [
+            "strategy",
+            "cut_set_balance",
+            "detailed_balance"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q19",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "strategy_mcq",
+          "prompt": "You need to classify all states (communicating classes and transience vs. recurrence) of a 5-state CTMC given its generator $Q$. What is the cleanest first step?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Extract the Embedded Markov Chain $R$ (or its directed jump graph where $q_{ij} > 0$) and classify classes and recurrence/transience using DTMC rules—remembering to skip periodicity.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Compute $P(t) = e^{Qt}$ for $t = 1$ and check which entries are positive.",
+              "isCorrect": false,
+              "trapNote": "Computing a $5 \\times 5$ matrix exponential just for state classification is unnecessary and error-prone."
+            },
+            {
+              "id": "c",
+              "text": "Check the eigenvalues of $Q$ to see which states are transient.",
+              "isCorrect": false,
+              "trapNote": "Eigenvalues alone do not tell you which specific states belong to which communicating class."
+            },
+            {
+              "id": "d",
+              "text": "Test whether $\\pi_i q_{ij} = \\pi_j q_{ji}$ holds for all pairs.",
+              "isCorrect": false,
+              "trapNote": "Detailed balance is a property of equilibrium fluxes, not a general tool for classifying transient/recurrent classes."
+            }
+          ],
+          "explanation": "Communication, communicating classes, irreducibility, and transience vs. recurrence in a CTMC match the EMC $R$ 100%, so reading the directed graph of $q_{ij} > 0$ classifies states immediately without continuous-time calculus.",
+          "tags": [
+            "strategy",
+            "embedded_markov_chain",
+            "state_classification"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q20",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "short_recall",
+          "prompt": "If a CTMC has stationary distribution $\\pi = (\\pi_0, \\pi_1, \\dots)$ and exit rates $v_j = -q_{jj}$, write the formula to recover the Embedded Markov Chain stationary distribution $\\nu_j$.",
+          "answerText": "nu_j = (pi_j * v_j) / sum_{k in S} (pi_k * v_k)",
+          "explanation": "Since $\\pi_j v_j$ is the rate of visits (entries) to state $j$ per unit time, dividing $\\pi_j v_j$ by the total jump rate $\\sum_k \\pi_k v_k$ gives the fraction of jumps $\\nu_j$ that land in state $j$.",
+          "tags": [
+            "embedded_markov_chain",
+            "equilibrium_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q21",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "formula_tf",
+          "prompt": "True or False: If you list transient states FIRST and absorbing states SECOND in an absorbing CTMC, the canonical block form of $Q$ becomes $Q = \\begin{pmatrix} Q_T & R_Q \\\\ \\mathbf{0} & \\mathbf{0} \\end{pmatrix}$, and the formulas $N = -Q_T^{-1}$ and $B = -Q_T^{-1} R_Q$ remain completely unchanged.",
+          "formula": "$$Q = \\begin{pmatrix} Q_T & R_Q \\\\ \\mathbf{0} & \\mathbf{0} \\end{pmatrix} \\implies N = -Q_T^{-1}, \\quad B = N R_Q$$",
+          "options": [
+            {
+              "id": "a",
+              "text": "True",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "False",
+              "isCorrect": false,
+              "trapNote": "Reordering states merely permutes the blocks of $Q$; the submatrices $Q_T$ and $R_Q$ themselves are identical, so $N = -Q_T^{-1}$ and $B = N R_Q$ do not change."
+            }
+          ],
+          "explanation": "Whether absorbing states are placed first or second, $Q_T$ is always the transient-to-transient rate submatrix and $R_Q$ is always the transient-to-absorbing rate submatrix, so $N = -Q_T^{-1}$, $\\mathbf{t} = N\\mathbf{1}$, and $B = N R_Q$ are unchanged.",
+          "tags": [
+            "absorbing_ctmc",
+            "fundamental_matrix"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q22",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "grand_idea_recall",
+          "prompt": "Explain why the Embedded Markov Chain $R$ and the CTMC $Q$ have different stationary distributions $\\nu$ and $\\pi$, and state the exact conversion between them.",
+          "answerText": "nu_j measures the fraction of jumps into state j, while pi_j measures the fraction of clock time spent in j. Weighting each jump by its mean holding time 1/v_j gives pi_j = (nu_j/v_j) / sum_k (nu_k/v_k).",
+          "grandIdea": "The EMC $R$ strips away time and tracks jump fractions $\\nu$ ($\\nu R = \\nu$), whereas the CTMC tracks clock-time fractions $\\pi$ ($\\pi Q = \\mathbf{0}$). Converting between them weights each state by its mean holding time $1/v_j$: $\\pi_j \\propto \\nu_j / v_j$ and $\\nu_j \\propto \\pi_j v_j$.",
+          "explanation": "Substituting $\\nu_k = c \\pi_k v_k$ and $r_{kj} = q_{kj}/v_k$ into $\\nu_j = \\sum_{k \\ne j} \\nu_k r_{kj}$ cancels $v_k$ and recovers $\\pi_j v_j = \\sum_{k \\ne j} \\pi_k q_{kj}$, which is literally $\\pi Q = \\mathbf{0}$.",
+          "tags": [
+            "embedded_markov_chain",
+            "equilibrium_distribution"
+          ]
+        },
+        {
+          "id": "queueing_theory:qt_s2_4_deep_b:q23",
+          "courseId": "queueing_theory",
+          "lessonId": "qt_s2_4_deep_b",
+          "type": "grand_idea_recall",
+          "prompt": "Contrast the Fundamental Matrix $N$, expected time/steps to absorption $\\mathbf{t}$, and absorption probabilities $B$ between absorbing DTMCs (Sec. 2.3) and absorbing CTMCs (Sec. 2.4).",
+          "answerText": "In DTMCs: N = (I - Q_T)^{-1} (expected visits), t = N1 (steps), B = N R. In CTMCs: N = -Q_T^{-1} (expected clock time), t = N1 (time), B = N R_Q (identical to EMC).",
+          "grandIdea": "Replacing $P - I$ with $Q$ turns the DTMC fundamental matrix $N = (I - Q_T)^{-1}$ (expected visit counts) into the CTMC fundamental matrix $N = -Q_T^{-1}$ (expected clock time $\\int_0^\\infty P_T(t)\\,dt$); $\\mathbf{t} = N\\mathbf{1}$ measures clock time instead of steps, while $B = N R_Q$ gives the exact same absorption probabilities as the EMC.",
+          "explanation": "Because $N$ in a CTMC integrates $p_{ij}(t)$ over continuous time, it automatically incorporates the exponential holding times, whereas the eventual hitting probabilities $B$ depend only on the jump ratios $r_{ij}$.",
+          "tags": [
+            "absorbing_ctmc",
+            "fundamental_matrix"
           ]
         }
       ]

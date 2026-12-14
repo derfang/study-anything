@@ -80,12 +80,12 @@ void main() {
       expect(course.lessons.first.questions.first.lessonId, 'l1');
     });
 
-    test('bundled Kleinrock queueing_theory.json parses 9 lessons and 108 valid questions', () async {
+    test('bundled Kleinrock queueing_theory.json parses 13 lessons and 200 valid questions', () async {
       final raw = await File('assets/courses/queueing_theory.json').readAsString();
       final course = StudyCourse.fromJson(json.decode(raw) as Map<String, dynamic>);
 
-      expect(course.lessons.length, 9);
-      expect(course.totalQuestions, 108);
+      expect(course.lessons.length, 13);
+      expect(course.totalQuestions, 200);
 
       final ids = <String>{};
       for (final q in course.allQuestions) {
